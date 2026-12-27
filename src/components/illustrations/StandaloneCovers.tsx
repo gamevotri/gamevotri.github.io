@@ -1044,6 +1044,47 @@ export function renderStandaloneCover(gameId: string): ReactNode | null {
         </>
       );
 
+    case 'tools-vo-tri':
+      return (
+        <>
+          {renderBackdrop(gameId, 'blueprint', 50)}
+          {/* Convert file card */}
+          <g transform="translate(46, 52) rotate(-5)">
+            <rect width="104" height="128" rx="14" fill={CREAM} stroke={INK} strokeWidth="2.8" />
+            <rect x="14" y="16" width="76" height="14" rx="5" fill={CORAL_SOFT} stroke={INK} strokeWidth="1.8" />
+            <rect x="14" y="42" width="48" height="34" rx="6" fill={BLUE_SOFT} stroke={INK} strokeWidth="2" />
+            <path d="M68 58 H88 M82 51 L89 58 L82 65" stroke={INK} strokeWidth="2.4" strokeLinecap="round" strokeLinejoin="round" />
+            <rect x="14" y="88" width="76" height="24" rx="6" fill={SAGE_SOFT} stroke={INK} strokeWidth="2" />
+          </g>
+          {/* Pick color palette card */}
+          <g transform="translate(132, 42)">
+            <rect width="106" height="144" rx="16" fill="#ffffff" stroke={INK} strokeWidth="3" />
+            <circle cx="32" cy="40" r="13" fill={CORAL} stroke={INK} strokeWidth="2.2" />
+            <circle cx="62" cy="40" r="13" fill={AMBER} stroke={INK} strokeWidth="2.2" />
+            <circle cx="47" cy="68" r="13" fill={TEAL} stroke={INK} strokeWidth="2.2" />
+            <circle cx="77" cy="68" r="13" fill={VIOLET} stroke={INK} strokeWidth="2.2" />
+            <rect x="16" y="96" width="74" height="30" rx="8" fill={AMBER_SOFT} stroke={INK} strokeWidth="2.2" />
+            <text x="53" y="116" textAnchor="middle" fill={INK} fontFamily="JetBrains Mono, monospace" fontWeight="700" fontSize="13">
+              #E04626
+            </text>
+          </g>
+          {/* Remove background checkerboard card */}
+          <g transform="translate(216, 60) rotate(6)">
+            <rect width="100" height="122" rx="14" fill={CREAM} stroke={INK} strokeWidth="2.8" />
+            <rect x="14" y="16" width="72" height="62" rx="8" fill="#e5e1d8" stroke={INK} strokeWidth="2" />
+            <rect x="14" y="16" width="24" height="21" fill="#ffffff" />
+            <rect x="62" y="16" width="24" height="21" fill="#ffffff" />
+            <rect x="38" y="37" width="24" height="21" fill="#ffffff" />
+            <rect x="14" y="58" width="24" height="20" fill="#ffffff" />
+            <rect x="62" y="58" width="24" height="20" fill="#ffffff" />
+            <circle cx="50" cy="47" r="16" fill={ROSE} stroke={INK} strokeWidth="2.2" />
+            <rect x="18" y="90" width="64" height="16" rx="5" fill={VIOLET_SOFT} stroke={INK} strokeWidth="1.8" />
+          </g>
+          <SparkStar x={52} y={40} size={8} fill={CORAL} />
+          <SparkStar x={312} y={44} size={9} fill={AMBER} />
+        </>
+      );
+
     default:
       return null;
   }

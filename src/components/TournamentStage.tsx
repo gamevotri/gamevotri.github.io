@@ -9,6 +9,8 @@ import {
   VolumeX,
 } from 'lucide-react';
 import {AutoZoomFullscreenFrame} from './AutoZoomFullscreenFrame';
+import {GameFocusSurface} from './GameFocusSurface';
+import {isFocusInsideGameSurface} from '../utils/gameKeyboardGuard';
 import {MP_3D_MAP} from '../data/multiplayer3D';
 import {PARTY_4P_MAP} from '../data/party4P3D';
 import {ChessGame} from '../games/ChessGame';
@@ -99,6 +101,13 @@ export function TournamentStage({
             document.exitFullscreen?.().catch(() => {});
           }
           setIsFullscreen(false);
+        } else if (
+          isFocusInsideGameSurface() ||
+          isFocusInsideGameSurface(e.target instanceof Element ? e.target : null)
+        ) {
+          if (document.activeElement instanceof HTMLElement) {
+            document.activeElement.blur();
+          }
         } else {
           onClose();
         }
@@ -404,13 +413,19 @@ export function TournamentStage({
             isFullscreen ? 'min-h-0 p-2 sm:p-4 overflow-hidden' : 'px-4 sm:px-7 py-4 sm:py-5 overflow-y-auto'
           }`}
         >
-          <AutoZoomFullscreenFrame
-            enabled={isFullscreen}
-            preferredWidth={Boolean(MP_3D_MAP[game.id] || PARTY_4P_MAP[game.id] || game.id === 'noi-4') ? 960 : 720}
-            resetKey={`${game.id}-${round.roundIndex}-${connectFour3D}`}
+          <GameFocusSurface
+            autoFocusKey={isFullscreen ? `fs-${game.id}-${round.roundIndex}` : `${game.id}-${round.roundIndex}`}
+            ariaLabel={`Màn hình giải đấu ${game.title}`}
+            className={isFullscreen ? 'h-full flex-1 min-h-0 flex flex-col' : 'w-full'}
           >
-            {renderPlayableGame()}
-          </AutoZoomFullscreenFrame>
+            <AutoZoomFullscreenFrame
+              enabled={isFullscreen}
+              preferredWidth={Boolean(MP_3D_MAP[game.id] || PARTY_4P_MAP[game.id] || game.id === 'noi-4') ? 960 : 720}
+              resetKey={`${game.id}-${round.roundIndex}-${connectFour3D}`}
+            >
+              {renderPlayableGame()}
+            </AutoZoomFullscreenFrame>
+          </GameFocusSurface>
         </div>
 
         {/* Result Recorder Footer */}

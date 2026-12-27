@@ -51,15 +51,27 @@ const TOOL_TABS: Array<{
   },
 ];
 
-export function ToolsHubPage() {
+interface ToolsHubPageProps {
+  embedded?: boolean;
+  onToolActivity?: (didProcessFile?: boolean) => void;
+}
+
+export function ToolsHubPage({embedded = false, onToolActivity}: ToolsHubPageProps) {
   const [activeTool, setActiveTool] = useState<ToolKind>('convert');
   const [vaultFiles, setVaultFiles] = useState<TempToolFileRecord[]>([]);
   const [nowTick, setNowTick] = useState<number>(() => Date.now());
+  const [processedCount, setProcessedCount] = useState(0);
 
   const refreshVault = useCallback(async () => {
     const active = await listActiveTempToolFiles(Date.now());
     setVaultFiles(active);
   }, []);
+
+  const handleVaultUpdated = useCallback(() => {
+    void refreshVault();
+    setProcessedCount((c) => c + 1);
+    onToolActivity?.(true);
+  }, [refreshVault, onToolActivity]);
 
   useEffect(() => {
     void refreshVault();
@@ -71,9 +83,26 @@ export function ToolsHubPage() {
   }, [refreshVault]);
 
   return (
-    <section className="max-w-6xl mx-auto px-4 sm:px-8 pt-6 sm:pt-12 pb-16 sm:pb-24 space-y-6 sm:space-y-8">
-      {/* Header Banner */}
-      <div className="rounded-2xl border border-hairline bg-surface p-5 sm:p-8 flex flex-col lg:flex-row lg:items-end justify-between gap-4">
+    <section
+      className={
+        embedded
+          ? 'w-full space-y-5'
+          : 'max-w-6xl mx-auto px-4 sm:px-8 pt-6 sm:pt-12 pb-16 sm:pb-24 space-y-6 sm:space-y-8'
+      }
+    >
+      {/* Header Banner (standalone page only; GameStage shows title/header when embedded) */}
+      {embedded ? (
+        <div className="flex flex-wrap items-center justify-between gap-2 rounded-xl border border-hairline bg-surface px-4 py-2.5 text-xs text-ink-muted">
+          <p className="inline-flex items-center gap-1.5 font-semibold text-accent">
+            <ShieldCheck className="w-4 h-4 shrink-0" />
+            <span>Xử lý 100% trực tiếp trên thiết bị · Tự động xóa sau 24 giờ</span>
+          </p>
+          <span className="font-mono tabular-nums text-ink">
+            3 công cụ · Đã xử lý phiên này: <strong className="text-accent">{processedCount}</strong>
+          </span>
+        </div>
+      ) : (
+        <div className="rounded-2xl border border-hairline bg-surface p-5 sm:p-8 flex flex-col lg:flex-row lg:items-end justify-between gap-4">
         <div className="max-w-2xl space-y-2">
           <p className="inline-flex items-center gap-1.5 text-xs font-semibold text-accent">
             <ShieldCheck className="w-4 h-4" />
@@ -97,7 +126,8 @@ export function ToolsHubPage() {
             <dd className="font-mono text-2xl font-semibold text-accent tabular-nums">24 giờ</dd>
           </div>
         </dl>
-      </div>
+        </div>
+      )}
 
       {/* 3-Tab Tool Selector */}
       <div
@@ -114,7 +144,10 @@ export function ToolsHubPage() {
               type="button"
               role="tab"
               aria-selected={active}
-              onClick={() => setActiveTool(tab.id)}
+              onClick={() => {
+                setActiveTool(tab.id);
+                onToolActivity?.(false);
+              }}
               className={`text-left min-h-[60px] rounded-2xl border p-4 transition-colors cursor-pointer flex items-start gap-3 ${
                 active
                   ? 'border-accent bg-surface ring-2 ring-accent/20'
@@ -143,9 +176,9 @@ export function ToolsHubPage() {
 
       {/* Active Tool Panel */}
       <div>
-        {activeTool === 'convert' && <ConvertFileTool onVaultUpdated={() => void refreshVault()} />}
-        {activeTool === 'pick-color' && <PickColorTool onVaultUpdated={() => void refreshVault()} />}
-        {activeTool === 'remove-bg' && <RemoveBgTool onVaultUpdated={() => void refreshVault()} />}
+        {activeTool === 'convert' && <ConvertFileTool onVaultUpdated={handleVaultUpdated} />}
+        {activeTool === 'pick-color' && <PickColorTool onVaultUpdated={handleVaultUpdated} />}
+        {activeTool === 'remove-bg' && <RemoveBgTool onVaultUpdated={handleVaultUpdated} />}
       </div>
 
       {/* 24-Hour Local Temporary Vault */}

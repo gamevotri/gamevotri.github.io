@@ -55,6 +55,20 @@ const RAW_GAMES: GameMeta[] = [
     bgTone: '#efeae0',
   },
   {
+    id: 'tools-vo-tri',
+    title: 'Tools Vô Tri',
+    category: 'vo-tri',
+    categoryLabel: 'Vô tri',
+    duration: '3 công cụ · Vô hạn',
+    description:
+      'Gộp trọn bộ 3 công cụ Tools Vô Tri ngay trên màn hình game: Convert file (chuyển đổi tệp XAPK/MAPK → APK, SVG → PNG, Ảnh, Word, Excel, PowerPoint, PDF, Nhạc, Video), Pick color (chấm mã màu HEX/RGB/HSL & tạo Color Palette) và Remove background (xóa nền ảnh trong suốt).',
+    howToPlay:
+      'Chọn tab công cụ muốn dùng (Convert file, Pick color hoặc Remove background), kéo thả hoặc chọn tệp trực tiếp từ máy để xử lý 100% trên thiết bị và tự động lưu tạm 24 giờ.',
+    scoreUnit: 'tệp',
+    scoreDirection: 'higher',
+    bgTone: '#ede9df',
+  },
+  {
     id: 'bat-meo',
     title: 'Bắt Mèo Chạy Trốn',
     category: 'phan-xa',

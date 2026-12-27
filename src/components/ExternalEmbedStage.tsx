@@ -10,6 +10,15 @@ import {
   type EmbedFramePreset,
   type EmbedFrameSettings,
 } from '../utils/embedFrame';
+import {
+  EXTERNAL_EMBED_LOAD_TIMEOUT_MS,
+  EXTERNAL_EMBED_PROBE_TIMEOUT_MS,
+  isFrameAncestorsViolationForUrl,
+  resolveExternalEmbedInitialStatus,
+  shouldBlockFromProbeFailure,
+  type CspViolationReportLike,
+  type ExternalEmbedStatus,
+} from '../utils/externalEmbedStatus';
 
 const EMBED_FRAME_STORAGE_KEY = 'game-vo-tri-embed-frame-v1';
 
@@ -45,20 +54,131 @@ interface ExternalEmbedStageProps {
   game: GameMeta;
   isFullscreen: boolean;
   onOpenExternal: () => void;
+  retryNonce?: number;
+  onBlockedChange?: (blocked: boolean) => void;
 }
 
 export function ExternalEmbedStage({
   game,
   isFullscreen,
   onOpenExternal,
+  retryNonce = 0,
+  onBlockedChange,
 }: ExternalEmbedStageProps) {
   const [settings, setSettings] = useState<EmbedFrameSettings>(() => loadFrameSettings(game.id));
   const [containerSize, setContainerSize] = useState({width: 960, height: 540});
+  const [embedStatus, setEmbedStatus] = useState<ExternalEmbedStatus>(() =>
+    resolveExternalEmbedInitialStatus(typeof navigator !== 'undefined' ? navigator.onLine : true),
+  );
   const viewportRef = useRef<HTMLDivElement | null>(null);
+  const iframeLoadedRef = useRef(false);
+
+  const isBlocked = embedStatus === 'blocked';
 
   useEffect(() => {
     setSettings(loadFrameSettings(game.id));
   }, [game.id]);
+
+  useEffect(() => {
+    onBlockedChange?.(isBlocked);
+  }, [isBlocked, onBlockedChange]);
+
+  useEffect(() => {
+    const externalUrl = game.externalUrl;
+    if (!externalUrl) return;
+
+    iframeLoadedRef.current = false;
+    const initial = resolveExternalEmbedInitialStatus(
+      typeof navigator !== 'undefined' ? navigator.onLine : true,
+    );
+    setEmbedStatus(initial);
+    if (initial === 'blocked') {
+      return;
+    }
+
+    let disposed = false;
+    const probeController = new AbortController();
+    let probeTimedOut = false;
+
+    const markBlocked = () => {
+      if (disposed) return;
+      setEmbedStatus('blocked');
+    };
+
+    const loadTimeout = window.setTimeout(() => {
+      if (!iframeLoadedRef.current) {
+        markBlocked();
+      }
+    }, EXTERNAL_EMBED_LOAD_TIMEOUT_MS);
+
+    const probeTimeout = window.setTimeout(() => {
+      probeTimedOut = true;
+      probeController.abort();
+    }, EXTERNAL_EMBED_PROBE_TIMEOUT_MS);
+
+    const handleOffline = () => {
+      if (!iframeLoadedRef.current) {
+        markBlocked();
+      }
+    };
+    window.addEventListener('offline', handleOffline);
+
+    let reportingObserver: ReportingObserver | null = null;
+    if (typeof ReportingObserver !== 'undefined') {
+      try {
+        reportingObserver = new ReportingObserver(
+          (reports) => {
+            for (const report of reports) {
+              if (isFrameAncestorsViolationForUrl(report as unknown as CspViolationReportLike, externalUrl)) {
+                markBlocked();
+                break;
+              }
+            }
+          },
+          {types: ['csp-violation'], buffered: false},
+        );
+        reportingObserver.observe();
+      } catch {
+        reportingObserver = null;
+      }
+    }
+
+    void fetch(externalUrl, {
+      mode: 'no-cors',
+      cache: 'no-store',
+      credentials: 'omit',
+      referrerPolicy: 'no-referrer',
+      signal: probeController.signal,
+    })
+      .then(() => {
+        window.clearTimeout(probeTimeout);
+      })
+      .catch((err) => {
+        window.clearTimeout(probeTimeout);
+        if (disposed) return;
+        const isAbort =
+          probeTimedOut || (err instanceof DOMException && err.name === 'AbortError');
+        const online = typeof navigator === 'undefined' ? true : navigator.onLine;
+        if (
+          shouldBlockFromProbeFailure({
+            isAbortError: isAbort,
+            iframeLoaded: iframeLoadedRef.current,
+            online,
+          })
+        ) {
+          markBlocked();
+        }
+      });
+
+    return () => {
+      disposed = true;
+      window.clearTimeout(loadTimeout);
+      window.clearTimeout(probeTimeout);
+      probeController.abort();
+      window.removeEventListener('offline', handleOffline);
+      reportingObserver?.disconnect();
+    };
+  }, [game.externalUrl, game.id, retryNonce]);
 
   useEffect(() => {
     const el = viewportRef.current;
@@ -243,20 +363,30 @@ export function ExternalEmbedStage({
             height: `${Math.round(frameBox.height * zoomBoxFactor)}px`,
           }}
         >
-          <iframe
-            src={game.externalUrl}
-            title={game.title}
-            width={frameBox.width}
-            height={frameBox.height}
-            className={`block border-0 origin-top-left transition-transform duration-150 bg-white ${frameBox.cssScaleClass}`}
-            allow="fullscreen; autoplay"
-            sandbox="allow-scripts allow-same-origin allow-forms allow-pointer-lock allow-popups"
-            referrerPolicy="no-referrer"
-          />
+          {!isBlocked && (
+            <iframe
+              key={`${game.id}-${retryNonce}`}
+              src={game.externalUrl}
+              title={game.title}
+              width={frameBox.width}
+              height={frameBox.height}
+              onLoad={() => {
+                iframeLoadedRef.current = true;
+                setEmbedStatus((prev) => (prev === 'blocked' ? 'blocked' : 'loaded'));
+              }}
+              onError={() => {
+                setEmbedStatus('blocked');
+              }}
+              className={`block border-0 origin-top-left transition-transform duration-150 bg-white ${frameBox.cssScaleClass}`}
+              allow="fullscreen; autoplay"
+              sandbox="allow-scripts allow-same-origin allow-forms allow-pointer-lock allow-popups"
+              referrerPolicy="no-referrer"
+            />
+          )}
         </div>
       </div>
 
-      {!isFullscreen && (
+      {!isFullscreen && !isBlocked && (
         <div className="flex flex-wrap items-center justify-between gap-2 text-xs text-ink-muted">
           <span>
             Khung hiện tại: <strong className="font-mono text-ink">{frameBox.width}×{frameBox.height}</strong> · Nếu trang web chặn hiển thị nhúng hoặc tải không lên, bạn có thể mở trực tiếp trên tab mới.

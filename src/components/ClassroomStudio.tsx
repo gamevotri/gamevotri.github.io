@@ -17,10 +17,13 @@ import {
 import {CLASSROOM_GAMES, CLASSROOM_GROUPS} from '../data/externalClassroomGames';
 import {buildGameTags} from '../data/gameTags';
 import type {GameMeta} from '../types';
+import {isFocusInsideGameSurface} from '../utils/gameKeyboardGuard';
 import {matchesSearchQuery} from '../utils/search';
 import {buildAppUrl} from '../utils/siteRoutes';
+import {ExternalEmbedBlockedOverlay} from './ExternalEmbedBlockedOverlay';
 import {ExternalEmbedStage} from './ExternalEmbedStage';
 import {GameCoverMedia} from './GameIllustrations';
+import {GameFocusSurface} from './GameFocusSurface';
 
 interface ClassroomStudioProps {
   game: GameMeta;
@@ -56,6 +59,10 @@ export function ClassroomStudio({
   const [showGuide, setShowGuide] = useState(false);
   const [focusMode, setFocusMode] = useState(false);
   const [drawerQuery, setDrawerQuery] = useState('');
+  const [blockedGameId, setBlockedGameId] = useState<string | null>(null);
+  const [embedRetryNonce, setEmbedRetryNonce] = useState(0);
+
+  const embedBlocked = Boolean(game.externalUrl && blockedGameId === game.id);
 
   const activeGroup = useMemo(
     () => CLASSROOM_GROUPS.find((g) => g.id === game.classroomGroup),
@@ -82,6 +89,7 @@ export function ClassroomStudio({
 
   useEffect(() => {
     setShowGuide(false);
+    setEmbedRetryNonce(0);
   }, [game.id]);
 
   useEffect(() => {
@@ -130,6 +138,13 @@ export function ClassroomStudio({
           }
           setFocusMode(false);
           window.requestAnimationFrame(() => window.dispatchEvent(new Event('resize')));
+        } else if (
+          isFocusInsideGameSurface() ||
+          isFocusInsideGameSurface(e.target instanceof Element ? e.target : null)
+        ) {
+          if (document.activeElement instanceof HTMLElement) {
+            document.activeElement.blur();
+          }
         } else {
           onClose();
         }
@@ -233,7 +248,7 @@ export function ClassroomStudio({
               </button>
             )}
 
-            {game.externalUrl && (
+            {game.externalUrl && !embedBlocked && (
               <a
                 href={game.externalUrl}
                 target="_blank"
@@ -310,7 +325,9 @@ export function ClassroomStudio({
             </p>
             <p className="text-xs text-ink-muted">
               {game.externalUrl
-                ? `Nguồn nhúng ngoài: ${game.sourceLabel}. Nhấn "Mở tab mới" nếu trình duyệt lớp học chặn khung nhúng.`
+                ? embedBlocked
+                  ? `Nguồn nhúng ngoài: ${game.sourceLabel}.`
+                  : `Nguồn nhúng ngoài: ${game.sourceLabel}. Nhấn "Mở tab mới" nếu trình duyệt lớp học chặn khung nhúng.`
                 : 'Dữ liệu lớp học và nội dung bài tập được lưu tự động trên máy này. Nhấn "Trình chiếu" để ẩn thanh công cụ khi chiếu lên bảng.'}
             </p>
           </div>
@@ -421,15 +438,23 @@ export function ClassroomStudio({
                 : 'max-w-[1440px] mx-auto my-auto'
             }`}
           >
-            {game.externalUrl ? (
-              <ExternalEmbedStage
-                game={game}
-                isFullscreen={focusMode}
-                onOpenExternal={() => onPlayStart(game.id)}
-              />
-            ) : (
-              children
-            )}
+            <GameFocusSurface
+              autoFocusKey={focusMode ? `focus-${game.id}` : game.id}
+              ariaLabel={`Màn hình công cụ ${game.title}`}
+              className={game.externalUrl ? 'w-full flex-1 min-h-0 flex flex-col' : 'w-full'}
+            >
+              {game.externalUrl ? (
+                <ExternalEmbedStage
+                  game={game}
+                  isFullscreen={focusMode}
+                  onOpenExternal={() => onPlayStart(game.id)}
+                  retryNonce={embedRetryNonce}
+                  onBlockedChange={(blocked) => setBlockedGameId(blocked ? game.id : null)}
+                />
+              ) : (
+                children
+              )}
+            </GameFocusSurface>
             {!focusMode && !game.externalUrl && relatedGames.length > 0 && (
               <section
                 aria-labelledby="classroom-related-heading"
@@ -481,6 +506,18 @@ export function ClassroomStudio({
           </div>
         </main>
       </div>
+
+      {game.externalUrl && embedBlocked && (
+        <ExternalEmbedBlockedOverlay
+          gameTitle={game.title}
+          zIndexClass="z-50"
+          onRetry={() => {
+            setBlockedGameId(null);
+            setEmbedRetryNonce((n) => n + 1);
+          }}
+          onClose={onClose}
+        />
+      )}
     </div>
   );
 }

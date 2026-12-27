@@ -172,17 +172,19 @@ export function CustomCursor({
     };
 
     const updateFromCoords = (x: number, y: number, target: EventTarget | null) => {
-      const firstShow = !visible;
+      const wasHidden = !visible || hoverKind === 'hidden';
       pointerX = x;
       pointerY = y;
-      if (firstShow || pressing) {
+      visible = true;
+      detectTarget(target, x, y);
+      if (wasHidden || pressing) {
         ringX = x;
         ringY = y;
       }
-      visible = true;
-      detectTarget(target, x, y);
       syncCursorVisibility();
-      scheduleFrame();
+      if (hoverKind !== 'hidden') {
+        scheduleFrame();
+      }
     };
 
     const onPointerMove = (e: PointerEvent) => {
@@ -194,22 +196,34 @@ export function CustomCursor({
       updateFromCoords(e.clientX, e.clientY, e.target);
     };
 
+    const onPointerOver = (e: PointerEvent) => {
+      if (e.pointerType !== 'mouse' && e.pointerType !== 'pen') return;
+      updateFromCoords(e.clientX, e.clientY, e.target);
+    };
+
     const onMouseMoveCapture = (e: MouseEvent) => {
+      updateFromCoords(e.clientX, e.clientY, e.target);
+    };
+
+    const onMouseOverCapture = (e: MouseEvent) => {
       updateFromCoords(e.clientX, e.clientY, e.target);
     };
 
     const onPointerDown = (e: PointerEvent) => {
       if (e.pointerType !== 'mouse' && e.pointerType !== 'pen') return;
+      const wasHidden = !visible || hoverKind === 'hidden';
       pointerX = e.clientX;
       pointerY = e.clientY;
-      ringX = e.clientX;
-      ringY = e.clientY;
       visible = true;
       pressing = true;
       detectTarget(e.target, e.clientX, e.clientY);
+      if (wasHidden || pressing) {
+        ringX = e.clientX;
+        ringY = e.clientY;
+      }
       syncCursorVisibility();
-      scheduleFrame();
       if (hoverKind !== 'hidden') {
+        scheduleFrame();
         spawnClickBurst(e.clientX, e.clientY);
       }
     };
@@ -225,6 +239,15 @@ export function CustomCursor({
       // Keep the custom cursor active when the pointer is still inside window bounds on a scrollbar.
       if (isPointerOnViewportScrollbar(e.clientX, e.clientY)) {
         updateFromCoords(e.clientX, e.clientY, null);
+        return;
+      }
+      if (
+        e.relatedTarget instanceof Element &&
+        (e.relatedTarget.tagName === 'IFRAME' || e.relatedTarget.closest('iframe'))
+      ) {
+        hoverKind = 'hidden';
+        pressing = false;
+        syncCursorVisibility();
         return;
       }
       if (
@@ -260,7 +283,9 @@ export function CustomCursor({
     };
 
     window.addEventListener('pointermove', onPointerMove, {capture: true, passive: true});
+    window.addEventListener('pointerover', onPointerOver, {capture: true, passive: true});
     window.addEventListener('mousemove', onMouseMoveCapture, {capture: true, passive: true});
+    window.addEventListener('mouseover', onMouseOverCapture, {capture: true, passive: true});
     window.addEventListener('pointerdown', onPointerDown, {capture: true, passive: true});
     window.addEventListener('pointerup', onPointerUp, {capture: true, passive: true});
     window.addEventListener('pointercancel', onPointerUp, {capture: true, passive: true});
@@ -273,7 +298,9 @@ export function CustomCursor({
       html.removeAttribute('data-custom-cursor');
       html.removeAttribute('data-custom-scrollbar-overlay');
       window.removeEventListener('pointermove', onPointerMove, {capture: true});
+      window.removeEventListener('pointerover', onPointerOver, {capture: true});
       window.removeEventListener('mousemove', onMouseMoveCapture, {capture: true});
+      window.removeEventListener('mouseover', onMouseOverCapture, {capture: true});
       window.removeEventListener('pointerdown', onPointerDown, {capture: true});
       window.removeEventListener('pointerup', onPointerUp, {capture: true});
       window.removeEventListener('pointercancel', onPointerUp, {capture: true});
