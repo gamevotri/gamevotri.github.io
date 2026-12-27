@@ -1,11 +1,19 @@
 import type {SitePageId} from '../utils/siteRoutes';
 
+export interface FaqEntry {
+  id: string;
+  question: string;
+  answer: string;
+}
+
 export interface PolicySection {
   id: string;
   index: string;
   heading: string;
   paragraphs: string[];
   bullets?: string[];
+  links?: Array<{label: string; url: string}>;
+  faqs?: FaqEntry[];
 }
 
 export interface SitePageDefinition {
@@ -28,11 +36,16 @@ export interface CatalogSummaryStats {
 export const SITE_CONTACT_EMAIL = 'gamevotrivn@gmail.com';
 export const DMCA_CONTACT_EMAIL = 'gamevotrivn@gmail.com';
 
+export const OFFICIAL_SITE_DOMAINS: ReadonlyArray<{label: string; url: string}> = [
+  {label: 'https://play.gamevotrivn.workers.dev/', url: 'https://play.gamevotrivn.workers.dev/'},
+  {label: 'https://gamevotri.github.io/', url: 'https://gamevotri.github.io/'},
+];
+
 export function getSitePageDefinition(
   pageId: SitePageId,
   stats: CatalogSummaryStats,
 ): SitePageDefinition {
-  const updatedAt = '23/12/2026';
+  const updatedAt = '27/12/2026';
 
   switch (pageId) {
     case 'about':
@@ -88,6 +101,119 @@ export function getSitePageDefinition(
               'Kho trò chơi mã nguồn mở: github.com/leereilly/games và github.com/CoolDude2349/Offline-HTML-Games-Pack.',
               'Game nhúng chia sẻ trực tiếp từ trang gốc: y8.com (không sao chép hay lưu trữ lại tệp nguồn của bên thứ ba).',
               'Thư viện âm thanh ASMR: Rez SFX, free-sfx-library, Mechvibes và Moodist.',
+            ],
+          },
+          {
+            id: 'ten-mien-chinh-thuc',
+            index: '05',
+            heading: 'Danh sách domain chính thức',
+            paragraphs: [
+              'Để truy cập đúng phiên bản chính thức và an toàn của Game Vô Tri, bạn hãy sử dụng các địa chỉ sau:',
+            ],
+            links: [...OFFICIAL_SITE_DOMAINS],
+          },
+        ],
+      };
+
+    case 'faq':
+      return {
+        id: 'faq',
+        kicker: 'Giải đáp nhanh',
+        title: 'Câu hỏi thường gặp',
+        summary:
+          'Tổng hợp những thắc mắc phổ biến nhất về cách chơi, lưu điểm số, khắc phục sự cố game nhúng, công cụ lớp học và quyền riêng tư trên Game Vô Tri.',
+        updatedAt,
+        sections: [
+          {
+            id: 'truy-cap-va-thiet-bi',
+            index: '01',
+            heading: 'Truy cập và thiết bị',
+            paragraphs: [],
+            faqs: [
+              {
+                id: 'khong-can-tai-khoan',
+                question: 'Chơi game trên Game Vô Tri có cần đăng nhập hay tải ứng dụng không?',
+                answer:
+                  `Không. Toàn bộ ${stats.totalGames} trò chơi trên Game Vô Tri đều chạy trực tiếp ngay trên trình duyệt web, hoàn toàn miễn phí và không yêu cầu tạo tài khoản hay cài đặt thêm phần mềm.`,
+              },
+              {
+                id: 'domain-chinh-thuc',
+                question: 'Các địa chỉ truy cập chính thức của Game Vô Tri là gì?',
+                answer:
+                  'Hai tên miền chính thức hiện tại của nền tảng là https://play.gamevotrivn.workers.dev/ và https://gamevotri.github.io/. Bạn nên đánh dấu một trong hai địa chỉ này để truy cập đúng phiên bản an toàn.',
+              },
+              {
+                id: 'choi-tren-dien-thoai',
+                question: 'Tôi có thể chơi trên điện thoại hoặc máy tính bảng không?',
+                answer:
+                  'Có. Giao diện web và phần lớn mini-game tự động thích ứng cho màn hình cảm ứng. Những trò cần nhiều phím sẽ có gợi ý điều khiển ngay dưới sân khấu hoặc đánh dấu tag phù hợp.',
+              },
+            ],
+          },
+          {
+            id: 'diem-so-va-bang-xep-hang',
+            index: '02',
+            heading: 'Điểm số, Yêu thích và Bảng xếp hạng',
+            paragraphs: [],
+            faqs: [
+              {
+                id: 'luu-ky-luc-o-dau',
+                question: 'Kỷ lục điểm cao và danh sách Yêu thích được lưu ở đâu?',
+                answer:
+                  'Mọi kỷ lục cá nhân, số lượt chơi của bạn, danh sách Yêu thích và tùy chọn khung hình đều được lưu cục bộ trong trình duyệt (localStorage). Bạn có thể xuất/nhập hoặc xóa sạch trong phần Cài đặt bất kỳ lúc nào.',
+              },
+              {
+                id: 'dong-bo-thiet-bi',
+                question: 'Vì sao đổi sang trình duyệt hoặc thiết bị khác lại không thấy điểm cá nhân cũ?',
+                answer:
+                  'Vì Game Vô Tri không thu thập tài khoản người dùng để bảo vệ quyền riêng tư, tiến trình chơi chỉ lưu trên từng trình duyệt. Trong phần Cài đặt & Quản lý dữ liệu, bạn có thể sao lưu dữ liệu ra tệp để chuyển sang máy mới.',
+              },
+              {
+                id: 'bang-xep-hang-hoat-dong',
+                question: 'Bảng xếp hạng trang chủ tính điểm như thế nào?',
+                answer:
+                  'Bảng xếp hạng tổng hợp lượt chơi và lượt thích từ cộng đồng theo thời gian thực để gợi ý những trò đang được yêu thích nhất trên cả hai mục Chơi nhiều và Thích nhiều.',
+              },
+            ],
+          },
+          {
+            id: 'game-nhung-va-su-co',
+            index: '03',
+            heading: 'Game web ngoài và khắc phục sự cố',
+            paragraphs: [],
+            faqs: [
+              {
+                id: 'loi-khong-choi-duoc-khu-vuc',
+                question: 'Tại sao một số trò web ngoài hiện thông báo chưa thể chơi ở khu vực của bạn?',
+                answer:
+                  'Một số nhà cung cấp bên thứ ba giới hạn nhúng theo khu vực địa lý, mạng công ty/trường học hoặc chính sách bảo mật trình duyệt. Bạn có thể bấm "Thử kết nối lại" trên màn hình chờ, đổi mạng khác hoặc chọn chơi hơn 480 mini-game nội bộ luôn hoạt động ổn định.',
+              },
+              {
+                id: 'chinh-ti-le-man-hinh',
+                question: 'Làm thế nào để phóng to hoặc đổi tỉ lệ khung hình cho vừa màn hình?',
+                answer:
+                  'Phía trên khung trò chơi luôn có thanh điều khiển cho phép chọn tỉ lệ (Tự động, 16:9, 4:3, 9:16, 1:1, Đầy khung), mở toàn màn hình và bật/tắt âm thanh riêng.',
+              },
+            ],
+          },
+          {
+            id: 'lop-hoc-giai-dau-va-tools',
+            index: '04',
+            heading: 'Cho lớp học, Giải đấu và Tools Vô Tri',
+            paragraphs: [],
+            faqs: [
+              {
+                id: 'cong-cu-lop-hoc',
+                question: 'Mục "Cho lớp học" gồm những gì và dùng như thế nào?',
+                answer:
+                  'Đây là bộ công cụ hỗ trợ giảng dạy và sinh hoạt nhóm như Đua Vịt Lớp Học, Vòng Quay Tên, Chia Nhóm, Xúc Xắc, Bảng Điểm, Thẻ Ghi Nhớ và Câu Cá Chọn Tên. Giáo viên có thể nhập danh sách học sinh trực tiếp để gọi tên hoặc chia đội.',
+              },
+              {
+                id: 'tools-vo-tri-bao-mat',
+                question: 'Tệp và ảnh đưa vào Tools Vô Tri có bị tải lên máy chủ ngoài không?',
+                answer:
+                  'Không. Cả 3 công cụ Convert file, Pick color và Remove background đều xử lý hoàn toàn trên trình duyệt của bạn. Lịch sử tệp tạm được giữ cục bộ tối đa 24 giờ trên máy để bạn tiện tải lại.',
+              },
             ],
           },
         ],

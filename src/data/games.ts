@@ -55,18 +55,46 @@ const RAW_GAMES: GameMeta[] = [
     bgTone: '#efeae0',
   },
   {
-    id: 'tools-vo-tri',
-    title: 'Tools Vô Tri',
+    id: 'tool-convert-file',
+    title: 'Convert File',
     category: 'vo-tri',
     categoryLabel: 'Vô tri',
-    duration: '3 công cụ · Vô hạn',
+    duration: 'Công cụ · Vô hạn',
     description:
-      'Gộp trọn bộ 3 công cụ Tools Vô Tri ngay trên màn hình game: Convert file (chuyển đổi tệp XAPK/MAPK → APK, SVG → PNG, Ảnh, Word, Excel, PowerPoint, PDF, Nhạc, Video), Pick color (chấm mã màu HEX/RGB/HSL & tạo Color Palette) và Remove background (xóa nền ảnh trong suốt).',
+      'Chuyển đổi định dạng tệp 100% trực tiếp trên thiết bị: XAPK/MAPK → APK, SVG → PNG chọn cỡ, Ảnh, Word, Excel, PowerPoint, PDF, Nhạc và Video.',
     howToPlay:
-      'Chọn tab công cụ muốn dùng (Convert file, Pick color hoặc Remove background), kéo thả hoặc chọn tệp trực tiếp từ máy để xử lý 100% trên thiết bị và tự động lưu tạm 24 giờ.',
+      'Kéo thả hoặc chọn tệp từ máy, chọn định dạng đích (hoặc cỡ PNG / gộp ảnh sang PDF) rồi nhấn chuyển đổi và tải về ngay.',
     scoreUnit: 'tệp',
     scoreDirection: 'higher',
-    bgTone: '#ede9df',
+    bgTone: '#edeae1',
+  },
+  {
+    id: 'tool-pick-color',
+    title: 'Pick Color',
+    category: 'vo-tri',
+    categoryLabel: 'Vô tri',
+    duration: 'Công cụ · Vô hạn',
+    description:
+      'Chấm chính xác mã màu từ ảnh (HEX, RGB, HSL), lưu khay màu yêu thích và trích xuất Color Palette nổi bật ngay trên trình duyệt.',
+    howToPlay:
+      'Tải ảnh lên hoặc kéo thả vào khung ảnh, chạm điểm bất kỳ để lấy mã màu HEX/RGB/HSL và xuất bảng màu PNG.',
+    scoreUnit: 'bảng',
+    scoreDirection: 'higher',
+    bgTone: '#efe9df',
+  },
+  {
+    id: 'tool-remove-bg',
+    title: 'Remove Background',
+    category: 'vo-tri',
+    categoryLabel: 'Vô tri',
+    duration: 'Công cụ · Vô hạn',
+    description:
+      'Xóa nền ảnh và tách phông thành PNG nền trong suốt ngay trên trình duyệt với chế độ tự động, chấm vùng nền và cọ tẩy/khôi phục.',
+    howToPlay:
+      'Tải ảnh cần tách nền, chỉnh độ nhạy tách nền tự động hoặc dùng cọ tẩy/khôi phục để tinh chỉnh viền rồi tải PNG về máy.',
+    scoreUnit: 'ảnh',
+    scoreDirection: 'higher',
+    bgTone: '#eaeef2',
   },
   {
     id: 'bat-meo',

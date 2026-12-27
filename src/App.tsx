@@ -711,9 +711,13 @@ export default function App() {
       if (sortBy === 'title') {
         return [...list].sort((a, b) => a.title.localeCompare(b.title, 'vi'));
       }
+      const trimmedSearch = searchQuery.trim();
+      if (trimmedSearch) {
+        return rankSearchResults(list, trimmedSearch);
+      }
       return list;
     },
-    [sortBy, getDisplayPlays, getDisplayLikes],
+    [sortBy, searchQuery, getDisplayPlays, getDisplayLikes],
   );
 
   const filterBySearch = useCallback(
@@ -760,8 +764,10 @@ export default function App() {
   );
 
   const classroomFilteredGames = useMemo(() => {
-    return classroomGamesCatalog.filter((game) => filterBySearch(game));
-  }, [classroomGamesCatalog, filterBySearch]);
+    const trimmedSearch = searchQuery.trim();
+    const matched = classroomGamesCatalog.filter((game) => filterBySearch(game));
+    return trimmedSearch ? rankSearchResults(matched, trimmedSearch) : matched;
+  }, [classroomGamesCatalog, filterBySearch, searchQuery]);
 
   const searchResultsGamesList = useMemo(() => {
     if (searchResultsQuery === null) return [];

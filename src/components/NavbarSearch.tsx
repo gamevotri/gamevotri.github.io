@@ -2,7 +2,13 @@ import {useEffect, useMemo, useRef, useState, type FormEvent} from 'react';
 import {ArrowRight, Search, Tag, X} from 'lucide-react';
 import {GAME_TAG_SUGGESTIONS} from '../data/gameTags';
 import type {GameMeta} from '../types';
-import {compactIdText, getMatchedTags, matchesSearchQuery, normalizeSearchText} from '../utils/search';
+import {
+  compactIdText,
+  computeSearchMatchScore,
+  getMatchedTags,
+  normalizeSearchText,
+  SEARCH_SIMILARITY_THRESHOLD,
+} from '../utils/search';
 
 interface NavbarSearchProps {
   games: readonly GameMeta[];
@@ -31,29 +37,49 @@ export function rankSearchResults(games: readonly GameMeta[], query: string): Ga
   const normQ = normalizeSearchText(trimmed);
   const compactQ = normQ.replace(/\s+/g, '');
   const idQ = compactIdText(trimmed);
+  const idLooksLikeCode = idQ.length > 0 && (/\d/.test(idQ) || idQ.length >= 5);
 
-  const scored: Array<{game: GameMeta; rank: number}> = [];
+  const scored: Array<{game: GameMeta; rank: number; score: number}> = [];
   for (const game of games) {
     const fields = getSearchFields(game);
-    if (!matchesSearchQuery(trimmed, fields)) continue;
+    const score = computeSearchMatchScore(trimmed, fields);
+    if (score < SEARCH_SIMILARITY_THRESHOLD) continue;
 
     const normId = compactIdText(game.id);
     const normTitle = normalizeSearchText(game.title);
+    const titleScore = computeSearchMatchScore(trimmed, [game.title]);
+    const descScore = computeSearchMatchScore(trimmed, [game.description]);
     const matchedTags = getMatchedTags(trimmed, game.tags);
 
-    let rank = 10;
-    if (normId === idQ) rank = 0;
-    else if (normId.startsWith(idQ)) rank = 1;
-    else if (normId.includes(idQ)) rank = 2;
+    let rank = 9;
+    if (idQ && normId === idQ) rank = 0;
+    else if (idQ && normId.startsWith(idQ) && (!/\s/.test(normQ) || idLooksLikeCode)) rank = 1;
+    else if (idLooksLikeCode && normId.includes(idQ)) rank = 2;
     else if (normTitle === normQ) rank = 3;
     else if (normTitle.startsWith(normQ)) rank = 4;
-    else if (normTitle.includes(normQ) || (compactQ && normTitle.replace(/\s+/g, '').includes(compactQ))) rank = 5;
-    else if (matchedTags.length > 0) rank = 6;
+    else if (
+      normTitle.includes(normQ) ||
+      (compactQ.length >= 5 && normTitle.replace(/\s+/g, '').includes(compactQ))
+    ) {
+      rank = 5;
+    } else if (titleScore >= SEARCH_SIMILARITY_THRESHOLD) {
+      rank = 6;
+    } else if (descScore >= SEARCH_SIMILARITY_THRESHOLD) {
+      rank = 7;
+    } else if (matchedTags.length > 0) {
+      rank = 8;
+    }
 
-    scored.push({game, rank});
+    const relevance = Math.max(score, titleScore, descScore);
+    scored.push({game, rank, score: relevance});
   }
 
-  scored.sort((a, b) => a.rank - b.rank || a.game.title.localeCompare(b.game.title, 'vi'));
+  scored.sort(
+    (a, b) =>
+      a.rank - b.rank ||
+      b.score - a.score ||
+      a.game.title.localeCompare(b.game.title, 'vi'),
+  );
   return scored.map((entry) => entry.game);
 }
 

@@ -56,6 +56,8 @@ test('resolveAppPageFromLocation resolves active routes and falls back removed r
   assert.equal(resolveAppPageFromLocation('/GameVoTri/tools', '', '/GameVoTri/'), 'tools');
   assert.equal(resolveAppPageFromLocation('/GameVoTri/', '#/cho-lop-hoc', '/GameVoTri/'), 'classroom');
   assert.equal(resolveSitePageFromLocation('/GameVoTri/gioi-thieu', '', '/GameVoTri/'), 'about');
+  assert.equal(resolveSitePageFromLocation('/cau-hoi-thuong-gap', '', '/'), 'faq');
+  assert.equal(resolveSitePageFromLocation('/GameVoTri/cau-hoi-thuong-gap', '', '/GameVoTri/'), 'faq');
 });
 
 test('resolveGameIdFromLocation resolves dedicated game URLs without colliding with site routes', () => {
@@ -65,6 +67,7 @@ test('resolveGameIdFromLocation resolves dedicated game URLs without colliding w
   assert.equal(resolveGameIdFromLocation('/GameVoTri/', '#/cls-duck-race', '/GameVoTri/', valid), 'cls-duck-race');
   assert.equal(resolveGameIdFromLocation('/GameVoTri/tools', '', '/GameVoTri/', valid), null);
   assert.equal(resolveGameIdFromLocation('/GameVoTri/gioi-thieu', '', '/GameVoTri/', valid), null);
+  assert.equal(resolveGameIdFromLocation('/GameVoTri/cau-hoi-thuong-gap', '', '/GameVoTri/', valid), null);
   assert.equal(resolveGameIdFromLocation('/GameVoTri/khong-ton-tai', '', '/GameVoTri/', valid), null);
   assert.equal(getDocumentTitleForGame('Rắn Săn Mồi'), 'Rắn Săn Mồi — Game Vô Tri');
 });

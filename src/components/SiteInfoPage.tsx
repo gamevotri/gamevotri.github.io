@@ -1,5 +1,5 @@
-import {useEffect, useState} from 'react';
-import {ArrowLeft, Check, Copy} from 'lucide-react';
+import {useEffect, useMemo, useState} from 'react';
+import {ArrowLeft, Check, ChevronDown, Copy, ExternalLink} from 'lucide-react';
 import {getSitePageDefinition, type CatalogSummaryStats} from '../data/sitePages';
 import {buildAppUrl, SITE_ROUTES, type SitePageId} from '../utils/siteRoutes';
 
@@ -18,12 +18,51 @@ export function SiteInfoPage({
   onNavigatePage,
   onBackHome,
 }: SiteInfoPageProps) {
-  const page = getSitePageDefinition(pageId, stats);
+  const page = useMemo(
+    () => getSitePageDefinition(pageId, stats),
+    [pageId, stats.totalGames, stats.localGames, stats.externalGames],
+  );
   const [copiedDmca, setCopiedDmca] = useState(false);
+
+  const allFaqIds = useMemo(
+    () => page.sections.flatMap((section) => (section.faqs ?? []).map((item) => item.id)),
+    [page],
+  );
+  const defaultOpenFaqIds = useMemo(() => {
+    return page.sections
+      .map((section) => section.faqs?.[0]?.id)
+      .filter((id): id is string => Boolean(id));
+  }, [page]);
+  const [openFaqIds, setOpenFaqIds] = useState<Set<string>>(() => new Set(defaultOpenFaqIds));
 
   useEffect(() => {
     setCopiedDmca(false);
+    setOpenFaqIds(new Set(defaultOpenFaqIds));
+    // Only reset accordion expansion when switching pageId
+    // eslint-disable-next-line react-hooks/exhaustive-deps
   }, [pageId]);
+
+  const toggleFaq = (faqId: string) => {
+    setOpenFaqIds((prev) => {
+      const next = new Set(prev);
+      if (next.has(faqId)) {
+        next.delete(faqId);
+      } else {
+        next.add(faqId);
+      }
+      return next;
+    });
+  };
+
+  const allFaqsExpanded = allFaqIds.length > 0 && allFaqIds.every((id) => openFaqIds.has(id));
+
+  const handleToggleAllFaqs = () => {
+    if (allFaqsExpanded) {
+      setOpenFaqIds(new Set());
+    } else {
+      setOpenFaqIds(new Set(allFaqIds));
+    }
+  };
 
   const handleCopyDmca = async () => {
     if (!page.dmcaTemplate) return;
@@ -65,7 +104,7 @@ export function SiteInfoPage({
         </nav>
       </div>
 
-      {/* Mobile & tablet switcher across all 5 info pages */}
+      {/* Mobile & tablet switcher across all info pages */}
       <div className="lg:hidden flex items-center gap-1 p-1 bg-surface-muted rounded-lg w-fit max-w-full overflow-x-auto mb-8">
         {SITE_ROUTES.map((route) => {
           const active = route.id === pageId;
@@ -107,6 +146,19 @@ export function SiteInfoPage({
             {page.summary}
           </p>
 
+          {allFaqIds.length > 0 && (
+            <div className="flex items-center justify-between gap-4 pb-5 text-xs text-ink-muted">
+              <span className="tabular-nums">{allFaqIds.length} câu hỏi phổ biến</span>
+              <button
+                type="button"
+                onClick={handleToggleAllFaqs}
+                className="px-3 py-1.5 rounded-lg border border-hairline bg-surface hover:border-accent/50 hover:text-accent font-medium text-ink transition-colors cursor-pointer whitespace-nowrap"
+              >
+                {allFaqsExpanded ? 'Thu gọn tất cả' : 'Mở rộng tất cả'}
+              </button>
+            </div>
+          )}
+
           {page.highlights && page.highlights.length > 0 && (
             <dl className="grid grid-cols-2 sm:grid-cols-4 gap-5 py-5 border-y border-hairline mb-10 text-sm">
               {page.highlights.map((item) => (
@@ -145,6 +197,56 @@ export function SiteInfoPage({
                         </li>
                       ))}
                     </ul>
+                  )}
+                  {section.links && section.links.length > 0 && (
+                    <ul className="space-y-2.5 pt-1">
+                      {section.links.map((item) => (
+                        <li key={item.url}>
+                          <a
+                            href={item.url}
+                            target="_blank"
+                            rel="noopener noreferrer"
+                            className="inline-flex items-center gap-2 px-3.5 py-2.5 rounded-xl border border-hairline bg-surface hover:border-accent/50 hover:text-accent font-mono text-sm font-medium text-ink transition-colors break-all"
+                          >
+                            <span>{item.label}</span>
+                            <ExternalLink className="w-3.5 h-3.5 shrink-0 opacity-75" />
+                          </a>
+                        </li>
+                      ))}
+                    </ul>
+                  )}
+                  {section.faqs && section.faqs.length > 0 && (
+                    <div className="divide-y divide-hairline border-y border-hairline mt-2">
+                      {section.faqs.map((faq) => {
+                        const isOpen = openFaqIds.has(faq.id);
+                        return (
+                          <div key={faq.id} className="py-1">
+                            <button
+                              type="button"
+                              aria-expanded={isOpen}
+                              aria-controls={`faq-panel-${faq.id}`}
+                              onClick={() => toggleFaq(faq.id)}
+                              className="w-full py-3.5 flex items-start justify-between gap-4 text-left text-[15px] sm:text-base font-semibold text-ink hover:text-accent transition-colors cursor-pointer"
+                            >
+                              <span>{faq.question}</span>
+                              <ChevronDown
+                                className={`w-4 h-4 shrink-0 mt-1 text-ink-muted transition-transform duration-150 ${
+                                  isOpen ? 'rotate-180 text-accent' : ''
+                                }`}
+                              />
+                            </button>
+                            {isOpen && (
+                              <div
+                                id={`faq-panel-${faq.id}`}
+                                className="pb-4 pr-6 text-[15px] text-ink-muted leading-relaxed"
+                              >
+                                {faq.answer}
+                              </div>
+                            )}
+                          </div>
+                        );
+                      })}
+                    </div>
                   )}
                 </div>
               </section>

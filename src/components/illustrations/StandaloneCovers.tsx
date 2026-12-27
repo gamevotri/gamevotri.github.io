@@ -1044,44 +1044,97 @@ export function renderStandaloneCover(gameId: string): ReactNode | null {
         </>
       );
 
-    case 'tools-vo-tri':
+    case 'tool-convert-file':
       return (
         <>
           {renderBackdrop(gameId, 'blueprint', 50)}
-          {/* Convert file card */}
-          <g transform="translate(46, 52) rotate(-5)">
-            <rect width="104" height="128" rx="14" fill={CREAM} stroke={INK} strokeWidth="2.8" />
-            <rect x="14" y="16" width="76" height="14" rx="5" fill={CORAL_SOFT} stroke={INK} strokeWidth="1.8" />
-            <rect x="14" y="42" width="48" height="34" rx="6" fill={BLUE_SOFT} stroke={INK} strokeWidth="2" />
-            <path d="M68 58 H88 M82 51 L89 58 L82 65" stroke={INK} strokeWidth="2.4" strokeLinecap="round" strokeLinejoin="round" />
-            <rect x="14" y="88" width="76" height="24" rx="6" fill={SAGE_SOFT} stroke={INK} strokeWidth="2" />
+          {/* Source file */}
+          <g transform="translate(52, 54) rotate(-5)">
+            <rect width="106" height="134" rx="14" fill={CREAM} stroke={INK} strokeWidth="2.8" />
+            <rect x="14" y="16" width="78" height="26" rx="7" fill={CORAL_SOFT} stroke={INK} strokeWidth="2" />
+            <text x="53" y="34" textAnchor="middle" fill={INK} fontFamily="JetBrains Mono, monospace" fontWeight="800" fontSize="13">
+              SVG / XAPK
+            </text>
+            <rect x="18" y="56" width="70" height="12" rx="4" fill="#d8d1c5" />
+            <rect x="18" y="76" width="52" height="12" rx="4" fill="#d8d1c5" />
+            <rect x="18" y="96" width="64" height="12" rx="4" fill="#d8d1c5" />
           </g>
-          {/* Pick color palette card */}
-          <g transform="translate(132, 42)">
-            <rect width="106" height="144" rx="16" fill="#ffffff" stroke={INK} strokeWidth="3" />
-            <circle cx="32" cy="40" r="13" fill={CORAL} stroke={INK} strokeWidth="2.2" />
-            <circle cx="62" cy="40" r="13" fill={AMBER} stroke={INK} strokeWidth="2.2" />
-            <circle cx="47" cy="68" r="13" fill={TEAL} stroke={INK} strokeWidth="2.2" />
-            <circle cx="77" cy="68" r="13" fill={VIOLET} stroke={INK} strokeWidth="2.2" />
-            <rect x="16" y="96" width="74" height="30" rx="8" fill={AMBER_SOFT} stroke={INK} strokeWidth="2.2" />
-            <text x="53" y="116" textAnchor="middle" fill={INK} fontFamily="JetBrains Mono, monospace" fontWeight="700" fontSize="13">
-              #E04626
+          {/* Conversion arrow badge */}
+          <g transform="translate(158, 94)">
+            <circle cx="22" cy="22" r="21" fill={AMBER} stroke={INK} strokeWidth="2.8" />
+            <path d="M12 22 H31 M24 15 L32 22 L24 29" stroke={INK} strokeWidth="3" strokeLinecap="round" strokeLinejoin="round" />
+          </g>
+          {/* Converted output file */}
+          <g transform="translate(198, 54) rotate(5)">
+            <rect width="106" height="134" rx="14" fill="#ffffff" stroke={INK} strokeWidth="2.8" />
+            <rect x="14" y="16" width="78" height="26" rx="7" fill={SAGE_SOFT} stroke={INK} strokeWidth="2" />
+            <text x="53" y="34" textAnchor="middle" fill={INK} fontFamily="JetBrains Mono, monospace" fontWeight="800" fontSize="13">
+              PNG / APK
+            </text>
+            <rect x="18" y="56" width="70" height="44" rx="8" fill={BLUE_SOFT} stroke={INK} strokeWidth="2" />
+            <circle cx="42" cy="74" r="8" fill={CORAL} />
+            <path d="M24 94 L46 76 L62 88 L74 78 L84 94 Z" fill={SAGE} />
+            <rect x="18" y="108" width="70" height="10" rx="4" fill="#d8d1c5" />
+          </g>
+          <SparkStar x={46} y={40} size={8} fill={CORAL} />
+          <SparkStar x={312} y={44} size={9} fill={BLUE} />
+        </>
+      );
+
+    case 'tool-pick-color':
+      return (
+        <>
+          {renderBackdrop(gameId, 'warmPaper', 55)}
+          {/* Main color swatch & HEX inspector card */}
+          <g transform="translate(68, 40)">
+            <rect width="224" height="158" rx="18" fill="#ffffff" stroke={INK} strokeWidth="3" />
+            <rect x="16" y="16" width="192" height="82" rx="12" fill={CORAL} stroke={INK} strokeWidth="2.4" />
+            <circle cx="54" cy="57" r="18" fill={AMBER} stroke="#ffffff" strokeWidth="2.5" />
+            <circle cx="96" cy="57" r="18" fill={TEAL} stroke="#ffffff" strokeWidth="2.5" />
+            <circle cx="138" cy="57" r="18" fill={VIOLET} stroke="#ffffff" strokeWidth="2.5" />
+            <circle cx="180" cy="57" r="18" fill={BLUE} stroke="#ffffff" strokeWidth="2.5" />
+            <rect x="16" y="110" width="192" height="32" rx="9" fill={AMBER_SOFT} stroke={INK} strokeWidth="2.2" />
+            <text x="112" y="131" textAnchor="middle" fill={INK} fontFamily="JetBrains Mono, monospace" fontWeight="800" fontSize="15">
+              #E04626 · RGB(224,70,38)
             </text>
           </g>
-          {/* Remove background checkerboard card */}
-          <g transform="translate(216, 60) rotate(6)">
-            <rect width="100" height="122" rx="14" fill={CREAM} stroke={INK} strokeWidth="2.8" />
-            <rect x="14" y="16" width="72" height="62" rx="8" fill="#e5e1d8" stroke={INK} strokeWidth="2" />
-            <rect x="14" y="16" width="24" height="21" fill="#ffffff" />
-            <rect x="62" y="16" width="24" height="21" fill="#ffffff" />
-            <rect x="38" y="37" width="24" height="21" fill="#ffffff" />
-            <rect x="14" y="58" width="24" height="20" fill="#ffffff" />
-            <rect x="62" y="58" width="24" height="20" fill="#ffffff" />
-            <circle cx="50" cy="47" r="16" fill={ROSE} stroke={INK} strokeWidth="2.2" />
-            <rect x="18" y="90" width="64" height="16" rx="5" fill={VIOLET_SOFT} stroke={INK} strokeWidth="1.8" />
+          {/* Pipette tool */}
+          <g transform="translate(248, 30) rotate(32)">
+            <rect x="10" y="0" width="18" height="24" rx="6" fill={INK} />
+            <rect x="6" y="22" width="26" height="8" rx="3" fill={AMBER} stroke={INK} strokeWidth="2" />
+            <path d="M11 30 H27 L22 72 L19 80 L16 72 Z" fill={CREAM} stroke={INK} strokeWidth="2.4" />
           </g>
-          <SparkStar x={52} y={40} size={8} fill={CORAL} />
-          <SparkStar x={312} y={44} size={9} fill={AMBER} />
+          <SparkStar x={52} y={50} size={9} fill={AMBER} />
+          <SparkStar x={308} y={196} size={8} fill={TEAL} />
+        </>
+      );
+
+    case 'tool-remove-bg':
+      return (
+        <>
+          {renderBackdrop(gameId, 'radialStudio', 52)}
+          {/* Transparency checkerboard canvas */}
+          <g transform="translate(76, 40)">
+            <rect width="208" height="162" rx="16" fill="#e5e1d8" stroke={INK} strokeWidth="3" />
+            <rect x="16" y="16" width="44" height="44" fill="#ffffff" />
+            <rect x="104" y="16" width="44" height="44" fill="#ffffff" />
+            <rect x="148" y="60" width="44" height="44" fill="#ffffff" />
+            <rect x="60" y="60" width="44" height="44" fill="#ffffff" />
+            <rect x="16" y="104" width="44" height="42" fill="#ffffff" />
+            <rect x="104" y="104" width="44" height="42" fill="#ffffff" />
+            {/* Foreground subject */}
+            <circle cx="104" cy="70" r="28" fill={CORAL} stroke={INK} strokeWidth="2.8" />
+            <path d="M62 146 C62 114, 146 114, 146 146 Z" fill={BLUE} stroke={INK} strokeWidth="2.8" />
+            {/* Dashed cutout boundary */}
+            <circle cx="104" cy="86" r="56" fill="none" stroke={INK} strokeWidth="2" strokeDasharray="6 5" />
+          </g>
+          {/* Wand / Eraser badge */}
+          <g transform="translate(262, 134) rotate(-25)">
+            <rect width="28" height="54" rx="8" fill={ROSE} stroke={INK} strokeWidth="2.6" />
+            <rect y="34" width="28" height="20" rx="5" fill={CREAM} stroke={INK} strokeWidth="2.6" />
+          </g>
+          <SparkStar x={58} y={54} size={9} fill={CORAL} />
+          <SparkStar x={306} y={54} size={8} fill={VIOLET} />
         </>
       );
 

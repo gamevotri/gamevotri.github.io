@@ -2,6 +2,7 @@ export type SitePageId =
   | 'privacy'
   | 'terms'
   | 'about'
+  | 'faq'
   | 'dmca'
   | 'content-policy';
 
@@ -69,6 +70,12 @@ export const SITE_ROUTES: ReadonlyArray<SiteRouteConfig> = [
     path: '/gioi-thieu',
     label: 'Giới thiệu',
     documentTitle: 'Giới thiệu — Game Vô Tri',
+  },
+  {
+    id: 'faq',
+    path: '/cau-hoi-thuong-gap',
+    label: 'Câu hỏi thường gặp',
+    documentTitle: 'Câu hỏi thường gặp — Game Vô Tri',
   },
   {
     id: 'privacy',

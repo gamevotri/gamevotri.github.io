@@ -8,7 +8,8 @@ import {ExternalEmbedBlockedOverlay} from './ExternalEmbedBlockedOverlay';
 import {ExternalEmbedStage} from './ExternalEmbedStage';
 import {GameCoverMedia} from './GameIllustrations';
 import {GameFocusSurface} from './GameFocusSurface';
-import {ToolsHubPage} from './ToolsHubPage';
+import {ToolGameStage} from './tools/ToolGameStage';
+import type {ToolKind} from '../utils/toolsRetention';
 import {formatScore} from '../data/games';
 import {MINI_100_MAP} from '../data/mini100';
 import {MINI_200_MAP} from '../data/mini200';
@@ -160,14 +161,19 @@ export function GameStage({
   const [blockedGameId, setBlockedGameId] = useState<string | null>(null);
   const [embedRetryNonce, setEmbedRetryNonce] = useState(0);
   const stageRef = useRef<HTMLDivElement | null>(null);
-  const toolsProcessedRef = useRef(0);
+
+  const TOOL_GAME_MAP: Record<string, ToolKind> = {
+    'tool-convert-file': 'convert',
+    'tool-pick-color': 'pick-color',
+    'tool-remove-bg': 'remove-bg',
+  };
+  const activeToolKind = TOOL_GAME_MAP[game.id];
 
   const embedBlocked = Boolean(game.externalUrl && blockedGameId === game.id);
 
   useEffect(() => {
     setRelatedPage(0);
     setEmbedRetryNonce(0);
-    toolsProcessedRef.current = 0;
   }, [game.id]);
 
   const visibleRelatedGames = (() => {
@@ -683,16 +689,15 @@ export function GameStage({
         return <EduWordScramble {...commonProps} />;
       case 'cls-classroom-timer':
         return <EduTimerScoreboard {...commonProps} />;
-      case 'tools-vo-tri':
+      case 'tool-convert-file':
+      case 'tool-pick-color':
+      case 'tool-remove-bg':
         return (
-          <ToolsHubPage
-            embedded
-            onToolActivity={(didProcessFile) => {
+          <ToolGameStage
+            tool={activeToolKind ?? 'convert'}
+            onScoreOutput={(sessionCount) => {
               handlePlayStart();
-              if (didProcessFile) {
-                toolsProcessedRef.current += 1;
-                handleScore(toolsProcessedRef.current);
-              }
+              handleScore(sessionCount);
             }}
           />
         );
@@ -703,7 +708,7 @@ export function GameStage({
 
   const isWideStage =
     Boolean(game.externalUrl) ||
-    game.id === 'tools-vo-tri' ||
+    Boolean(activeToolKind) ||
     game.id.startsWith('cls-') ||
     game.id === 'quat-3d' ||
     game.id === 'dieu-hoa-3d' ||
@@ -974,7 +979,7 @@ export function GameStage({
         <div
           className={`flex-1 min-h-0 flex flex-col ${
             isFullscreen
-              ? game.id === 'tools-vo-tri'
+              ? activeToolKind
                 ? 'p-4 pt-14 sm:p-8 sm:pt-14 overflow-y-auto custom-scrollbar'
                 : 'p-0 overflow-hidden'
               : `p-3 sm:p-5 ${isWideStage || game.externalUrl ? '' : 'max-w-4xl mx-auto w-full'}`
@@ -985,10 +990,10 @@ export function GameStage({
             autoFocusKey={isFullscreen ? `fs-${game.id}` : game.id}
             ariaLabel={`Màn hình trò chơi ${game.title}`}
             className={`w-full ${
-              isFullscreen && game.id !== 'tools-vo-tri' ? 'h-full flex-1 min-h-0 flex flex-col' : 'my-auto'
+              isFullscreen && !activeToolKind ? 'h-full flex-1 min-h-0 flex flex-col' : 'my-auto'
             }`}
           >
-            {game.externalUrl || game.id === 'tools-vo-tri' ? (
+            {game.externalUrl || activeToolKind ? (
               renderGame()
             ) : (
               <AutoZoomFullscreenFrame
