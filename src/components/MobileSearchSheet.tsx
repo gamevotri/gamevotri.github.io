@@ -1,8 +1,8 @@
 import {ArrowRight, Search, Tag, X} from 'lucide-react';
-import {useEffect, useMemo, useRef, type FormEvent} from 'react';
+import {memo, useDeferredValue, useEffect, useMemo, useRef, useState, type FormEvent} from 'react';
 import {GAME_TAG_SUGGESTIONS} from '../data/gameTags';
 import type {GameMeta} from '../types';
-import {getMatchedTags} from '../utils/search';
+import {getMatchedTags, prepareSearchQuery} from '../utils/search';
 import {rankSearchResults} from './NavbarSearch';
 
 interface MobileSearchSheetProps {
@@ -16,7 +16,7 @@ interface MobileSearchSheetProps {
   onSelectTag: (tag: string) => void;
 }
 
-export function MobileSearchSheet({
+export const MobileSearchSheet = memo(function MobileSearchSheet({
   open,
   games,
   value,
@@ -27,7 +27,26 @@ export function MobileSearchSheet({
   onSelectTag,
 }: MobileSearchSheetProps) {
   const inputRef = useRef<HTMLInputElement | null>(null);
-  const trimmed = value.trim();
+  const [draftValue, setDraftValue] = useState(value);
+
+  useEffect(() => {
+    setDraftValue(value);
+  }, [value]);
+
+  useEffect(() => {
+    if (!open || draftValue === value) return;
+    const timer = window.setTimeout(() => {
+      onChange(draftValue);
+    }, 180);
+    return () => window.clearTimeout(timer);
+  }, [open, draftValue, value, onChange]);
+
+  const trimmed = draftValue.trim();
+  const deferredQuery = useDeferredValue(trimmed);
+  const deferredPreparedQuery = useMemo(
+    () => (open && deferredQuery ? prepareSearchQuery(deferredQuery) : undefined),
+    [open, deferredQuery],
+  );
 
   useEffect(() => {
     if (!open) return;
@@ -45,6 +64,7 @@ export function MobileSearchSheet({
   }, [open, onClose]);
 
   const allAvailableTags = useMemo(() => {
+    if (!open) return [];
     const seen = new Set<string>();
     const list: string[] = [];
     const add = (tag: string) => {
@@ -58,22 +78,28 @@ export function MobileSearchSheet({
       for (const tag of game.tags ?? []) add(tag);
     }
     return list;
-  }, [games]);
+  }, [open, games]);
 
   const suggestedTags = useMemo(() => {
-    if (!trimmed) return GAME_TAG_SUGGESTIONS.slice(0, 12);
-    return getMatchedTags(trimmed, allAvailableTags).slice(0, 8);
-  }, [trimmed, allAvailableTags]);
+    if (!open) return [];
+    if (!deferredQuery) return GAME_TAG_SUGGESTIONS.slice(0, 12);
+    return getMatchedTags(deferredQuery, allAvailableTags, deferredPreparedQuery).slice(0, 8);
+  }, [open, deferredQuery, allAvailableTags, deferredPreparedQuery]);
 
-  const matchedGames = useMemo(() => rankSearchResults(games, trimmed), [games, trimmed]);
+  const matchedGames = useMemo(() => {
+    if (!open || !deferredQuery) return [];
+    return rankSearchResults(games, deferredQuery);
+  }, [open, games, deferredQuery]);
+
   const topSuggestions = useMemo(() => matchedGames.slice(0, 8), [matchedGames]);
 
   if (!open) return null;
 
   const handleSubmit = (e: FormEvent) => {
     e.preventDefault();
+    onChange(draftValue);
     onClose();
-    onSubmitSearch(value);
+    onSubmitSearch(draftValue);
   };
 
   return (
@@ -96,16 +122,17 @@ export function MobileSearchSheet({
             ref={inputRef}
             type="text"
             inputMode="search"
-            value={value}
-            onChange={(e) => onChange(e.target.value)}
+            value={draftValue}
+            onChange={(e) => setDraftValue(e.target.value)}
             placeholder="Tìm tên game, không dấu, ID, tag..."
             aria-label="Từ khóa tìm kiếm trò chơi"
             className="w-full h-11 pl-9 pr-10 text-sm rounded-xl border border-hairline bg-paper text-ink placeholder:text-ink-muted focus:outline-none focus:ring-2 focus:ring-accent/40"
           />
-          {value && (
+          {draftValue && (
             <button
               type="button"
               onClick={() => {
+                setDraftValue('');
                 onChange('');
                 inputRef.current?.focus();
               }}
@@ -118,7 +145,10 @@ export function MobileSearchSheet({
         </form>
         <button
           type="button"
-          onClick={onClose}
+          onClick={() => {
+            if (draftValue !== value) onChange(draftValue);
+            onClose();
+          }}
           className="min-h-[44px] px-3 text-sm font-semibold text-ink-muted hover:text-ink whitespace-nowrap shrink-0 cursor-pointer"
         >
           Đóng
@@ -161,14 +191,16 @@ export function MobileSearchSheet({
 
             {topSuggestions.length === 0 ? (
               <div className="p-5 rounded-2xl border border-hairline bg-surface text-center text-xs text-ink-muted">
-                Không có trò chơi khớp "{trimmed}". Thử gõ không dấu hoặc mã ID như{' '}
+                Không có trò chơi khớp "{deferredQuery || trimmed}". Thử gõ không dấu hoặc mã ID như{' '}
                 <code className="font-mono text-ink">vn02</code>,{' '}
                 <code className="font-mono text-ink">m007</code>.
               </div>
             ) : (
               <div className="divide-y divide-hairline rounded-2xl border border-hairline bg-surface overflow-hidden">
                 {topSuggestions.map((game) => {
-                  const matchedTag = getMatchedTags(trimmed, game.tags)[0];
+                  const matchedTag = deferredQuery
+                    ? getMatchedTags(deferredQuery, game.tags, deferredPreparedQuery)[0]
+                    : undefined;
                   return (
                     <button
                       key={game.id}
@@ -198,6 +230,7 @@ export function MobileSearchSheet({
             <button
               type="button"
               onClick={() => {
+                onChange(trimmed);
                 onClose();
                 onSubmitSearch(trimmed);
               }}
@@ -215,4 +248,4 @@ export function MobileSearchSheet({
       </div>
     </div>
   );
-}
+});

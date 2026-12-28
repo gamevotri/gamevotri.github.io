@@ -1,5 +1,7 @@
 import {useCallback, useEffect, useRef, useState} from 'react';
-import {ArrowLeft, Check, ExternalLink, GraduationCap, Heart, Maximize2, Minimize2, Share2, Shuffle, Tag, ThumbsUp, Volume2, VolumeX} from 'lucide-react';
+import {ArrowLeft, Check, ExternalLink, GraduationCap, Heart, Info, LogIn, Maximize2, Minimize2, Music, Share2, Shuffle, Tag, ThumbsUp, Volume2, VolumeX} from 'lucide-react';
+import {SCRATCH_LOGIN_JOIN_URL} from '../data/externalScratchGames';
+import {stopGameBgm, syncGameBgm} from '../lib/bgm';
 import {formatCompactCount} from '../utils/gameRanking';
 import {buildAppUrl, SITE_CANONICAL_URL} from '../utils/siteRoutes';
 import {AutoZoomFullscreenFrame} from './AutoZoomFullscreenFrame';
@@ -116,10 +118,12 @@ interface GameStageProps {
   likeCount: number;
   playCount: number;
   muted: boolean;
+  bgmMuted?: boolean;
   onClose: () => void;
   onToggleFavorite: (id: string) => void;
   onToggleLike: (id: string) => void;
   onToggleMute: () => void;
+  onToggleBgmMute?: () => void;
   onScore: (gameId: string, score: number, direction?: 'higher' | 'lower') => void;
   onPlayStart: (gameId: string) => void;
   onPickAnother: () => void;
@@ -140,10 +144,12 @@ export function GameStage({
   likeCount,
   playCount,
   muted,
+  bgmMuted = false,
   onClose,
   onToggleFavorite,
   onToggleLike,
   onToggleMute,
+  onToggleBgmMute,
   onScore,
   onPlayStart,
   onPickAnother,
@@ -170,6 +176,10 @@ export function GameStage({
   const activeToolKind = TOOL_GAME_MAP[game.id];
 
   const embedBlocked = Boolean(game.externalUrl && blockedGameId === game.id);
+  const isScratchGame = Boolean(
+    game.sourceLabel === 'scratch.mit.edu' ||
+      (game.externalUrl && game.externalUrl.includes('scratch.mit.edu/')),
+  );
 
   useEffect(() => {
     setRelatedPage(0);
@@ -208,6 +218,20 @@ export function GameStage({
     setIs2P(false);
     setCopiedLink(false);
   }, [game.id]);
+
+  useEffect(() => {
+    syncGameBgm({
+      game: {id: game.id, category: game.category, externalUrl: game.externalUrl},
+      muted,
+      bgmMuted,
+    });
+  }, [game.id, game.category, game.externalUrl, muted, bgmMuted]);
+
+  useEffect(() => {
+    return () => {
+      stopGameBgm();
+    };
+  }, []);
 
   useEffect(() => {
     const onFullscreenChange = () => {
@@ -739,6 +763,7 @@ export function GameStage({
         relatedGames={relatedGames.slice(0, 4)}
         isFavorite={isFavorite}
         muted={muted}
+        bgmMuted={bgmMuted}
         onClose={onClose}
         onSelectGame={(nextId) => {
           if (onSelectClassroomTool) {
@@ -750,6 +775,7 @@ export function GameStage({
         onSwitchToGameUi={onSwitchClassroomUiMode ? () => onSwitchClassroomUiMode('game') : undefined}
         onToggleFavorite={onToggleFavorite}
         onToggleMute={onToggleMute}
+        onToggleBgmMute={onToggleBgmMute}
         onPlayStart={onPlayStart}
       >
         {renderGame()}
@@ -852,6 +878,12 @@ export function GameStage({
                   </>
                 )}
               </div>
+              {game.unofficialNotice && (
+                <p className="mt-1.5 inline-flex items-center gap-1.5 px-2 py-0.5 rounded-md border border-hairline bg-paper text-[11px] font-medium text-ink-muted">
+                  <Info className="w-3 h-3 shrink-0 text-accent" aria-hidden="true" />
+                  <span>{game.unofficialNotice}</span>
+                </p>
+              )}
             </div>
 
             <div className="flex items-center gap-1.5 sm:gap-2 overflow-x-auto no-scrollbar sm:flex-wrap shrink-0 max-w-full">
@@ -866,6 +898,17 @@ export function GameStage({
                   <GraduationCap className="w-3.5 h-3.5 shrink-0" />
                   <span>UI Lớp học</span>
                 </button>
+              )}
+              {isScratchGame && !embedBlocked && (
+                <a
+                  href={SCRATCH_LOGIN_JOIN_URL}
+                  target="_blank"
+                  rel="noopener noreferrer"
+                  className="min-h-[40px] sm:min-h-0 inline-flex items-center gap-1.5 px-2.5 sm:px-3 py-1.5 sm:py-2 rounded-lg bg-[#855cd6] hover:bg-[#7348c6] text-white text-xs font-semibold transition-colors whitespace-nowrap shrink-0"
+                >
+                  <LogIn className="w-3.5 h-3.5 shrink-0" />
+                  <span>Login Scratch to save data</span>
+                </a>
               )}
               {game.externalUrl && !embedBlocked && (
                 <a
@@ -918,14 +961,36 @@ export function GameStage({
                 <Heart className={`w-4 h-4 ${isFavorite ? 'fill-current' : ''}`} />
               </button>
               {!game.externalUrl && (
-                <button
-                  type="button"
-                  onClick={onToggleMute}
-                  aria-label={muted ? 'Bật âm thanh' : 'Tắt âm thanh'}
-                  className="min-w-[40px] min-h-[40px] sm:min-w-0 sm:min-h-0 p-2 rounded-lg border border-hairline bg-paper text-ink-muted hover:text-ink transition-colors cursor-pointer flex items-center justify-center shrink-0"
-                >
-                  {muted ? <VolumeX className="w-4 h-4" /> : <Volume2 className="w-4 h-4" />}
-                </button>
+                <>
+                  {onToggleBgmMute && (
+                    <button
+                      type="button"
+                      onClick={onToggleBgmMute}
+                      aria-pressed={!muted && !bgmMuted}
+                      aria-label={muted || bgmMuted ? 'Bật nhạc nền' : 'Tắt nhạc nền'}
+                      title={muted || bgmMuted ? 'Bật nhạc nền' : 'Tắt nhạc nền'}
+                      className={`min-h-[40px] sm:min-h-0 inline-flex items-center justify-center gap-1.5 px-2.5 sm:px-3 py-2 rounded-lg border text-xs font-medium transition-colors cursor-pointer whitespace-nowrap shrink-0 ${
+                        !muted && !bgmMuted
+                          ? 'border-[#99d5ce] bg-[#e6f4f2] text-[#0f766e]'
+                          : 'border-hairline bg-paper text-ink-muted hover:text-ink hover:bg-surface-muted'
+                      }`}
+                    >
+                      <Music className="w-4 h-4 sm:w-3.5 sm:h-3.5 shrink-0" />
+                      <span className="hidden sm:inline">
+                        {muted || bgmMuted ? 'Nhạc tắt' : 'Nhạc nền'}
+                      </span>
+                    </button>
+                  )}
+                  <button
+                    type="button"
+                    onClick={onToggleMute}
+                    aria-label={muted ? 'Bật âm thanh' : 'Tắt âm thanh'}
+                    title={muted ? 'Bật âm thanh' : 'Tắt âm thanh'}
+                    className="min-w-[40px] min-h-[40px] sm:min-w-0 sm:min-h-0 p-2 rounded-lg border border-hairline bg-paper text-ink-muted hover:text-ink transition-colors cursor-pointer flex items-center justify-center shrink-0"
+                  >
+                    {muted ? <VolumeX className="w-4 h-4" /> : <Volume2 className="w-4 h-4" />}
+                  </button>
+                </>
               )}
               <button
                 type="button"
@@ -1078,9 +1143,11 @@ export function GameStage({
                                 ? 'https://playpager.com/'
                                 : game.collectionCredit === 'onlinegames.io'
                                   ? 'https://www.onlinegames.io/'
-                                  : game.collectionCredit === 'CoolDude2349/Offline-HTML-Games-Pack'
-                                    ? 'https://github.com/CoolDude2349/Offline-HTML-Games-Pack'
-                                    : 'https://github.com/leereilly/games'
+                                  : game.collectionCredit === 'scratch.mit.edu'
+                                    ? 'https://scratch.mit.edu/'
+                                    : game.collectionCredit === 'CoolDude2349/Offline-HTML-Games-Pack'
+                                      ? 'https://github.com/CoolDude2349/Offline-HTML-Games-Pack'
+                                      : 'https://github.com/leereilly/games'
                         }
                         target="_blank"
                         rel="noopener noreferrer"
@@ -1089,7 +1156,8 @@ export function GameStage({
                         {game.collectionCredit === 'y8.com' ||
                         game.collectionCredit === 'st.8games.net' ||
                         game.collectionCredit === 'playpager.com' ||
-                        game.collectionCredit === 'onlinegames.io'
+                        game.collectionCredit === 'onlinegames.io' ||
+                        game.collectionCredit === 'scratch.mit.edu'
                           ? game.collectionCredit
                           : `github.com/${game.collectionCredit}`}
                       </a>

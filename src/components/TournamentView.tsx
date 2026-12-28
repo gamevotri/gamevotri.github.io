@@ -38,7 +38,9 @@ import {
 
 interface TournamentViewProps {
   muted: boolean;
+  bgmMuted?: boolean;
   onToggleMute: () => void;
+  onToggleBgmMute?: () => void;
   onScore: (gameId: string, score: number, direction?: 'higher' | 'lower') => void;
   onPlayStart: (gameId: string) => void;
   onBackHome: () => void;
@@ -50,7 +52,9 @@ const BOARD_GAME_IDS = new Set(['co-caro', 'noi-4', 'co-vua']);
 
 export function TournamentView({
   muted,
+  bgmMuted = false,
   onToggleMute,
+  onToggleBgmMute,
   onScore,
   onPlayStart,
   onBackHome,
@@ -949,7 +953,9 @@ export function TournamentView({
           round={activeRound}
           game={activeRoundGame}
           muted={muted}
+          bgmMuted={bgmMuted}
           onToggleMute={onToggleMute}
+          onToggleBgmMute={onToggleBgmMute}
           onScore={onScore}
           onPlayStart={onPlayStart}
           onCompleteRound={handleCompleteRound}

@@ -6,6 +6,7 @@ import {
   Database,
   Download,
   MousePointer2,
+  Music,
   Palette,
   RotateCcw,
   Trash2,
@@ -53,6 +54,7 @@ interface SettingsModalProps {
   onChangeUiSettings: (next: UiSettings) => void;
   onResetUiSettings: () => void;
   onToggleMute: () => void;
+  onToggleBgmMute?: () => void;
   onClearProgressSection: (section: ProgressSectionKey) => void;
   onRemoveHighScore: (gameId: string) => void;
   onRemoveFavorite: (gameId: string) => void;
@@ -207,6 +209,7 @@ export function SettingsModal({
   onChangeUiSettings,
   onResetUiSettings,
   onToggleMute,
+  onToggleBgmMute,
   onClearProgressSection,
   onRemoveHighScore,
   onRemoveFavorite,
@@ -821,6 +824,38 @@ export function SettingsModal({
                     <span className="w-6 h-6 rounded-full bg-white shadow-xs" />
                   </button>
                 </div>
+
+                {onToggleBgmMute && (
+                  <div className="py-3 flex items-center justify-between gap-4">
+                    <div className="min-w-0">
+                      <p className="text-sm font-semibold text-ink flex items-center gap-2">
+                        <Music
+                          className={`w-4 h-4 ${
+                            !progress.muted && !progress.bgmMuted ? 'text-accent' : 'text-ink-muted'
+                          }`}
+                        />
+                        <span>Nhạc nền trò chơi</span>
+                      </p>
+                      <p className="text-xs text-ink-muted mt-0.5">
+                        Phát nhạc nền tổng hợp nhẹ theo chủ đề của từng game; có thể tắt riêng mà vẫn giữ tiếng hiệu ứng.
+                      </p>
+                    </div>
+                    <button
+                      type="button"
+                      role="switch"
+                      aria-checked={!progress.muted && !progress.bgmMuted}
+                      aria-label="Nhạc nền trò chơi"
+                      onClick={onToggleBgmMute}
+                      className={`w-12 h-7 rounded-full p-0.5 transition-colors cursor-pointer shrink-0 flex items-center ${
+                        !progress.muted && !progress.bgmMuted
+                          ? 'bg-accent justify-end'
+                          : 'bg-surface-muted justify-start'
+                      }`}
+                    >
+                      <span className="w-6 h-6 rounded-full bg-white shadow-xs" />
+                    </button>
+                  </div>
+                )}
 
                 <div className="py-3 space-y-3">
                   <div className="flex items-center justify-between gap-4">

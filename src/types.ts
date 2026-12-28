@@ -34,6 +34,7 @@ export interface GameMeta {
   sourceLabel?: string;
   sourceRepoUrl?: string;
   collectionCredit?: string;
+  unofficialNotice?: string;
   classroomGroup?: ClassroomGroupId;
   supports2P?: boolean;
   supports4P?: boolean;

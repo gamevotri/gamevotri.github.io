@@ -3,9 +3,14 @@
 
 let audioCtx: AudioContext | null = null;
 let masterGain: GainNode | null = null;
+let masterCompressor: DynamicsCompressorNode | null = null;
 let noiseBuf: AudioBuffer | null = null;
 
-function getAudio(): {ctx: AudioContext; out: AudioNode} | null {
+export function getSharedAudio(): {
+  ctx: AudioContext;
+  out: AudioNode;
+  compressor: DynamicsCompressorNode;
+} | null {
   if (typeof window === 'undefined') return null;
   if (!audioCtx) {
     const AudioContextCtor =
@@ -20,6 +25,7 @@ function getAudio(): {ctx: AudioContext; out: AudioNode} | null {
     comp.ratio.value = 6;
     comp.attack.value = 0.004;
     comp.release.value = 0.14;
+    masterCompressor = comp;
 
     masterGain = audioCtx.createGain();
     masterGain.gain.value = 0.85;
@@ -29,7 +35,17 @@ function getAudio(): {ctx: AudioContext; out: AudioNode} | null {
   if (audioCtx.state === 'suspended') {
     audioCtx.resume().catch(() => {});
   }
-  return {ctx: audioCtx, out: masterGain || audioCtx.destination};
+  return {
+    ctx: audioCtx,
+    out: masterGain || audioCtx.destination,
+    compressor: masterCompressor!,
+  };
+}
+
+function getAudio(): {ctx: AudioContext; out: AudioNode} | null {
+  const shared = getSharedAudio();
+  if (!shared) return null;
+  return {ctx: shared.ctx, out: shared.out};
 }
 
 function getNoiseBuffer(ctx: AudioContext): AudioBuffer {

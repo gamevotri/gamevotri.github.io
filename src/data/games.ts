@@ -10,6 +10,7 @@ import {EIGHT_GAMES_EMBED} from './external8Games';
 import {PLAYPAGER_EMBED_GAMES} from './externalPlaypagerGames';
 import {ONLINEGAMES_EMBED_GAMES} from './externalOnlineGames';
 import {CUSTOM_EXTERNAL_GAMES} from './externalCustomGames';
+import {SCRATCH_EMBED_GAMES} from './externalScratchGames';
 import {CLASSROOM_GAMES} from './externalClassroomGames';
 import {MP_3D_GAMES} from './multiplayer3D';
 import {PARTY_4P_GAMES} from './party4P3D';
@@ -562,6 +563,7 @@ const RAW_GAMES: GameMeta[] = [
   ...PLAYPAGER_EMBED_GAMES,
   ...ONLINEGAMES_EMBED_GAMES,
   ...CUSTOM_EXTERNAL_GAMES,
+  ...SCRATCH_EMBED_GAMES,
   ...CLASSROOM_GAMES,
   ...MP_3D_GAMES,
   ...PARTY_4P_GAMES,

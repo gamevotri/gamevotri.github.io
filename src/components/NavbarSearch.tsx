@@ -1,14 +1,8 @@
-import {useEffect, useMemo, useRef, useState, type FormEvent} from 'react';
+import {memo, useDeferredValue, useEffect, useMemo, useRef, useState, type FormEvent} from 'react';
 import {ArrowRight, Search, Tag, X} from 'lucide-react';
 import {GAME_TAG_SUGGESTIONS} from '../data/gameTags';
 import type {GameMeta} from '../types';
-import {
-  compactIdText,
-  computeSearchMatchScore,
-  getMatchedTags,
-  normalizeSearchText,
-  SEARCH_SIMILARITY_THRESHOLD,
-} from '../utils/search';
+import {getMatchedTags, prepareSearchQuery, rankGamesBySearchQuery} from '../utils/search';
 
 interface NavbarSearchProps {
   games: readonly GameMeta[];
@@ -32,58 +26,10 @@ export function getSearchFields(game: GameMeta): string[] {
 }
 
 export function rankSearchResults(games: readonly GameMeta[], query: string): GameMeta[] {
-  const trimmed = query.trim();
-  if (!trimmed) return [];
-  const normQ = normalizeSearchText(trimmed);
-  const compactQ = normQ.replace(/\s+/g, '');
-  const idQ = compactIdText(trimmed);
-  const idLooksLikeCode = idQ.length > 0 && (/\d/.test(idQ) || idQ.length >= 5);
-
-  const scored: Array<{game: GameMeta; rank: number; score: number}> = [];
-  for (const game of games) {
-    const fields = getSearchFields(game);
-    const score = computeSearchMatchScore(trimmed, fields);
-    if (score < SEARCH_SIMILARITY_THRESHOLD) continue;
-
-    const normId = compactIdText(game.id);
-    const normTitle = normalizeSearchText(game.title);
-    const titleScore = computeSearchMatchScore(trimmed, [game.title]);
-    const descScore = computeSearchMatchScore(trimmed, [game.description]);
-    const matchedTags = getMatchedTags(trimmed, game.tags);
-
-    let rank = 9;
-    if (idQ && normId === idQ) rank = 0;
-    else if (idQ && normId.startsWith(idQ) && (!/\s/.test(normQ) || idLooksLikeCode)) rank = 1;
-    else if (idLooksLikeCode && normId.includes(idQ)) rank = 2;
-    else if (normTitle === normQ) rank = 3;
-    else if (normTitle.startsWith(normQ)) rank = 4;
-    else if (
-      normTitle.includes(normQ) ||
-      (compactQ.length >= 5 && normTitle.replace(/\s+/g, '').includes(compactQ))
-    ) {
-      rank = 5;
-    } else if (titleScore >= SEARCH_SIMILARITY_THRESHOLD) {
-      rank = 6;
-    } else if (descScore >= SEARCH_SIMILARITY_THRESHOLD) {
-      rank = 7;
-    } else if (matchedTags.length > 0) {
-      rank = 8;
-    }
-
-    const relevance = Math.max(score, titleScore, descScore);
-    scored.push({game, rank, score: relevance});
-  }
-
-  scored.sort(
-    (a, b) =>
-      a.rank - b.rank ||
-      b.score - a.score ||
-      a.game.title.localeCompare(b.game.title, 'vi'),
-  );
-  return scored.map((entry) => entry.game);
+  return rankGamesBySearchQuery(games, query);
 }
 
-export function NavbarSearch({
+export const NavbarSearch = memo(function NavbarSearch({
   games,
   value,
   onChange,
@@ -95,8 +41,27 @@ export function NavbarSearch({
   const rootRef = useRef<HTMLDivElement | null>(null);
   const inputRef = useRef<HTMLInputElement | null>(null);
   const [open, setOpen] = useState(false);
+  const [draftValue, setDraftValue] = useState(value);
 
-  const trimmed = value.trim();
+  useEffect(() => {
+    setDraftValue(value);
+  }, [value]);
+
+  // Sync draftValue up to parent only after typing settles so App never re-renders mid-keystroke.
+  useEffect(() => {
+    if (draftValue === value) return;
+    const timer = window.setTimeout(() => {
+      onChange(draftValue);
+    }, 180);
+    return () => window.clearTimeout(timer);
+  }, [draftValue, value, onChange]);
+
+  const trimmed = draftValue.trim();
+  const deferredQuery = useDeferredValue(trimmed);
+  const deferredPreparedQuery = useMemo(
+    () => (open && deferredQuery ? prepareSearchQuery(deferredQuery) : undefined),
+    [open, deferredQuery],
+  );
 
   const allAvailableTags = useMemo(() => {
     const seen = new Set<string>();
@@ -115,12 +80,17 @@ export function NavbarSearch({
   }, [games]);
 
   const suggestedTags = useMemo(() => {
-    if (!trimmed) return GAME_TAG_SUGGESTIONS.slice(0, 10);
-    const matched = getMatchedTags(trimmed, allAvailableTags);
+    if (!open) return [];
+    if (!deferredQuery) return GAME_TAG_SUGGESTIONS.slice(0, 10);
+    const matched = getMatchedTags(deferredQuery, allAvailableTags, deferredPreparedQuery);
     return matched.slice(0, 8);
-  }, [trimmed, allAvailableTags]);
+  }, [open, deferredQuery, allAvailableTags, deferredPreparedQuery]);
 
-  const matchedGames = useMemo(() => rankSearchResults(games, trimmed), [games, trimmed]);
+  const matchedGames = useMemo(() => {
+    if (!open || !deferredQuery) return [];
+    return rankSearchResults(games, deferredQuery);
+  }, [open, games, deferredQuery]);
+
   const topSuggestions = useMemo(() => matchedGames.slice(0, 6), [matchedGames]);
 
   useEffect(() => {
@@ -137,7 +107,8 @@ export function NavbarSearch({
     e.preventDefault();
     setOpen(false);
     inputRef.current?.blur();
-    onSubmitSearch(value);
+    onChange(draftValue);
+    onSubmitSearch(draftValue);
   };
 
   return (
@@ -147,11 +118,14 @@ export function NavbarSearch({
         <input
           ref={inputRef}
           type="text"
-          value={value}
+          value={draftValue}
           onFocus={() => setOpen(true)}
           onChange={(e) => {
-            onChange(e.target.value);
-            setOpen(true);
+            setDraftValue(e.target.value);
+            if (!open) setOpen(true);
+          }}
+          onBlur={() => {
+            if (draftValue !== value) onChange(draftValue);
           }}
           onKeyDown={(e) => {
             if (e.key === 'Escape') {
@@ -163,12 +137,13 @@ export function NavbarSearch({
           aria-label="Tìm kiếm trò chơi"
           aria-expanded={open}
           aria-autocomplete="list"
-          className={`w-full pl-8 ${value ? 'pr-14' : 'pr-9'} py-1.5 text-sm rounded-lg border border-hairline bg-surface text-ink placeholder:text-ink-muted focus:outline-none focus:ring-2 focus:ring-accent/35`}
+          className={`w-full pl-8 ${draftValue ? 'pr-14' : 'pr-9'} py-1.5 text-sm rounded-lg border border-hairline bg-surface text-ink placeholder:text-ink-muted focus:outline-none focus:ring-2 focus:ring-accent/35`}
         />
-        {value ? (
+        {draftValue ? (
           <button
             type="button"
             onClick={() => {
+              setDraftValue('');
               onChange('');
               inputRef.current?.focus();
             }}
@@ -223,7 +198,7 @@ export function NavbarSearch({
             {trimmed &&
               (topSuggestions.length === 0 ? (
                 <div className="p-4 text-center text-xs text-ink-muted">
-                  Không có trò chơi khớp "{trimmed}". Thử không dấu hoặc nhập mã ID như <code className="font-mono text-ink">vn02</code>, <code className="font-mono text-ink">m007</code>.
+                  Không có trò chơi khớp "{deferredQuery || trimmed}". Thử không dấu hoặc nhập mã ID như <code className="font-mono text-ink">vn02</code>, <code className="font-mono text-ink">m007</code>.
                 </div>
               ) : (
               <div className="py-1.5">
@@ -231,7 +206,9 @@ export function NavbarSearch({
                   Kết quả nhanh ({matchedGames.length})
                 </p>
                 {topSuggestions.map((game) => {
-                  const matchedTag = getMatchedTags(trimmed, game.tags)[0];
+                  const matchedTag = deferredQuery
+                    ? getMatchedTags(deferredQuery, game.tags, deferredPreparedQuery)[0]
+                    : undefined;
                   return (
                     <button
                       key={game.id}
@@ -269,6 +246,7 @@ export function NavbarSearch({
                   type="button"
                   onClick={() => {
                     setOpen(false);
+                    onChange(trimmed);
                     onSubmitSearch(trimmed);
                   }}
                   className="w-full px-3 py-2 rounded-lg bg-ink hover:opacity-90 text-paper text-xs font-semibold flex items-center justify-between cursor-pointer transition-opacity"
@@ -287,4 +265,4 @@ export function NavbarSearch({
       )}
     </div>
   );
-}
+});

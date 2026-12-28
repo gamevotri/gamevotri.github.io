@@ -7,6 +7,7 @@ import {
   HelpCircle,
   Maximize2,
   Minimize2,
+  Music,
   PanelLeft,
   PanelLeftClose,
   Search,
@@ -31,11 +32,13 @@ interface ClassroomStudioProps {
   relatedGames?: GameMeta[];
   isFavorite: boolean;
   muted: boolean;
+  bgmMuted?: boolean;
   onClose: () => void;
   onSelectGame: (gameId: string) => void;
   onSwitchToGameUi?: () => void;
   onToggleFavorite: (id: string) => void;
   onToggleMute: () => void;
+  onToggleBgmMute?: () => void;
   onPlayStart: (gameId: string) => void;
   children: ReactNode;
 }
@@ -46,11 +49,13 @@ export function ClassroomStudio({
   relatedGames = [],
   isFavorite,
   muted,
+  bgmMuted = false,
   onClose,
   onSelectGame,
   onSwitchToGameUi,
   onToggleFavorite,
   onToggleMute,
+  onToggleBgmMute,
   onPlayStart,
   children,
 }: ClassroomStudioProps) {
@@ -276,15 +281,36 @@ export function ClassroomStudio({
             </button>
 
             {!game.externalUrl && (
-              <button
-                type="button"
-                onClick={onToggleMute}
-                aria-label={muted ? 'Bật âm thanh' : 'Tắt âm thanh'}
-                title={muted ? 'Bật âm thanh' : 'Tắt âm thanh'}
-                className="p-2 rounded-lg border border-hairline bg-surface text-ink-muted hover:text-ink hover:bg-surface-muted transition-colors cursor-pointer"
-              >
-                {muted ? <VolumeX className="w-4 h-4" /> : <Volume2 className="w-4 h-4" />}
-              </button>
+              <>
+                {onToggleBgmMute && (
+                  <button
+                    type="button"
+                    onClick={onToggleBgmMute}
+                    aria-pressed={!muted && !bgmMuted}
+                    aria-label={muted || bgmMuted ? 'Bật nhạc nền' : 'Tắt nhạc nền'}
+                    title={muted || bgmMuted ? 'Bật nhạc nền' : 'Tắt nhạc nền'}
+                    className={`inline-flex items-center gap-1.5 px-2.5 py-1.5 rounded-lg border text-xs font-medium transition-colors cursor-pointer whitespace-nowrap shrink-0 ${
+                      !muted && !bgmMuted
+                        ? 'bg-[#e6f4f2] border-[#99d5ce] text-[#0f766e]'
+                        : 'bg-surface border-hairline text-ink-muted hover:text-ink hover:bg-surface-muted'
+                    }`}
+                  >
+                    <Music className="w-3.5 h-3.5 shrink-0" />
+                    <span className="hidden sm:inline">
+                      {muted || bgmMuted ? 'Nhạc tắt' : 'Nhạc nền'}
+                    </span>
+                  </button>
+                )}
+                <button
+                  type="button"
+                  onClick={onToggleMute}
+                  aria-label={muted ? 'Bật âm thanh' : 'Tắt âm thanh'}
+                  title={muted ? 'Bật âm thanh' : 'Tắt âm thanh'}
+                  className="p-2 rounded-lg border border-hairline bg-surface text-ink-muted hover:text-ink hover:bg-surface-muted transition-colors cursor-pointer"
+                >
+                  {muted ? <VolumeX className="w-4 h-4" /> : <Volume2 className="w-4 h-4" />}
+                </button>
+              </>
             )}
 
             <button

@@ -41,7 +41,8 @@ const KEYWORD_TAG_RULES: Array<[RegExp, string[]]> = [
   // Similar brands / classic archetypes
   [/fireboy|watergirl|lua va nuoc|fire\s*&?\s*water/, ['Fireboy và Watergirl', 'Điều khiển hai nhân vật', 'Chơi hợp tác', 'Trò chơi phiêu lưu']],
   [/minecraft|bloxd|cubecraft|voxel|world craft|craft survival/, ['Minecraft', 'Xây dựng và sinh tồn kiểu Minecraft', 'Thế giới khối vuông', 'Khối vuông']],
-  [/among us|impostor|gia mao|noi gian/, ['Among Us', 'Suy luận tìm kẻ giả mạo kiểu Among Us', 'Kẻ giả mạo', 'Tìm kẻ giả mạo']],
+  [/among us|\bamong\b|impostor|gia mao|noi gian/, ['Among Us', 'Suy luận tìm kẻ giả mạo kiểu Among Us', 'Kẻ giả mạo', 'Tìm kẻ giả mạo']],
+  [/\bobby\b/, ['Parkour', 'Trò chơi parkour', 'Trò chơi vượt chướng ngại vật']],
   [/\bmario\b/, ['Mario', 'Chạy vượt chướng ngại kiểu Mario', 'Trò chơi vượt chướng ngại vật']],
   [/geometry dash|geo dash/, ['Geometry Dash', 'Nhảy theo nhịp kiểu Geometry Dash', 'Bấm đúng nhịp', 'Nhảy theo nhịp']],
   [/tetris|xep gach/, ['Tetris', 'Xếp gạch kiểu cổ điển', 'Trò chơi xếp khối', 'Xếp các khối']],

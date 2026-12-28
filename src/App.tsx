@@ -1,4 +1,4 @@
-import {useCallback, useEffect, useMemo, useRef, useState} from 'react';
+import {useCallback, useDeferredValue, useEffect, useMemo, useRef, useState} from 'react';
 import {
   Brain,
   Dices,
@@ -62,7 +62,7 @@ import {
   type ProgressSectionKey,
 } from './utils/dataManager';
 import {getRelatedGames} from './utils/relatedGames';
-import {getMatchedTags, matchesSearchQuery} from './utils/search';
+import {filterGamesBySearchQuery, getMatchedTags, prepareSearchQuery} from './utils/search';
 import {
   applyUiSettingsToDocument,
   getGridColumnsClass,
@@ -134,8 +134,10 @@ export default function App() {
   const [filter, setFilter] = useState<FilterKey>('all');
   const [sortBy, setSortBy] = useState<SortKey>('featured');
   const [searchQuery, setSearchQuery] = useState('');
+  const deferredSearchQuery = useDeferredValue(searchQuery);
   const [navbarQuery, setNavbarQuery] = useState('');
   const [searchResultsQuery, setSearchResultsQuery] = useState<string | null>(null);
+  const deferredSearchResultsQuery = useDeferredValue(searchResultsQuery);
   const [classroomUiMode, setClassroomUiMode] = useState<'classroom' | 'game'>('classroom');
   const [uiSettings, setUiSettings] = useState<UiSettings>(() => loadUiSettings());
   const [settingsOpen, setSettingsOpen] = useState(false);
@@ -467,6 +469,15 @@ export default function App() {
     updateProgress((prev) => ({...prev, muted: !prev.muted}));
   }, [updateProgress]);
 
+  const handleToggleBgmMute = useCallback(() => {
+    updateProgress((prev) => {
+      if (prev.muted) {
+        return {...prev, muted: false, bgmMuted: false};
+      }
+      return {...prev, bgmMuted: !prev.bgmMuted};
+    });
+  }, [updateProgress]);
+
   const openGamePage = useCallback(
     (gameId: string, options?: {uiMode?: 'classroom' | 'game'}) => {
       const fromClassroomMenu =
@@ -499,6 +510,15 @@ export default function App() {
     },
     [activeGameId, activePage, activeAppPage, filter, searchResultsQuery, uiSettings.classroomDefaultMode],
   );
+
+  const handleSelectGameInGameMode = useCallback(
+    (id: string) => openGamePage(id, {uiMode: 'game'}),
+    [openGamePage],
+  );
+
+  const handleCloseMobileSearch = useCallback(() => {
+    setMobileSearchOpen(false);
+  }, []);
 
   const handlePickRandom = useCallback(
     (excludeId?: string | null) => {
@@ -711,41 +731,41 @@ export default function App() {
       if (sortBy === 'title') {
         return [...list].sort((a, b) => a.title.localeCompare(b.title, 'vi'));
       }
-      const trimmedSearch = searchQuery.trim();
-      if (trimmedSearch) {
-        return rankSearchResults(list, trimmedSearch);
-      }
       return list;
     },
-    [sortBy, searchQuery, getDisplayPlays, getDisplayLikes],
+    [sortBy, getDisplayPlays, getDisplayLikes],
   );
 
-  const filterBySearch = useCallback(
-    (game: GameMeta) => {
-      const q = searchQuery.trim();
-      if (!q) return true;
-      return matchesSearchQuery(q, [
-        game.id,
-        game.title,
-        game.description,
-        game.categoryLabel,
-        game.sourceLabel,
-        ...(game.tags ?? []),
-      ]);
+  const applySearchAndSort = useCallback(
+    (list: GameMeta[], rawQuery: string) => {
+      const trimmed = rawQuery.trim();
+      if (!trimmed) return sortGameList(list);
+      if (sortBy === 'featured') {
+        return rankSearchResults(list, trimmed);
+      }
+      return sortGameList(filterGamesBySearchQuery(list, trimmed));
     },
-    [searchQuery],
+    [sortBy, sortGameList],
   );
 
   const visibleGames = useMemo(() => {
-    const list = shuffledGames.filter((game) => {
+    const categoryList = shuffledGames.filter((game) => {
       if (filter === 'favorites' && !progress.favorites.includes(game.id)) return false;
       if (filter === 'hai-nguoi' && game.category !== 'hai-nguoi' && !game.supports2P) return false;
       if (filter === 'bon-nguoi' && !game.supports4P) return false;
-      if (filter !== 'all' && filter !== 'favorites' && filter !== 'hai-nguoi' && filter !== 'bon-nguoi' && game.category !== filter) return false;
-      return filterBySearch(game);
+      if (
+        filter !== 'all' &&
+        filter !== 'favorites' &&
+        filter !== 'hai-nguoi' &&
+        filter !== 'bon-nguoi' &&
+        game.category !== filter
+      ) {
+        return false;
+      }
+      return true;
     });
-    return sortGameList(list);
-  }, [shuffledGames, filter, progress.favorites, filterBySearch, sortGameList]);
+    return applySearchAndSort(categoryList, deferredSearchQuery);
+  }, [shuffledGames, filter, progress.favorites, applySearchAndSort, deferredSearchQuery]);
 
   const featuredLeaderboardEntries = useMemo(
     () => buildLeaderboardEntries(GAMES, combinedStats, rankingMode, 5),
@@ -753,10 +773,9 @@ export default function App() {
   );
 
   const favoriteGamesList = useMemo(() => {
-    return sortGameList(
-      GAMES.filter((game) => progress.favorites.includes(game.id) && filterBySearch(game)),
-    );
-  }, [progress.favorites, filterBySearch, sortGameList]);
+    const favs = GAMES.filter((game) => progress.favorites.includes(game.id));
+    return applySearchAndSort(favs, deferredSearchQuery);
+  }, [progress.favorites, applySearchAndSort, deferredSearchQuery]);
 
   const classroomGamesCatalog = useMemo(
     () => GAMES.filter((game) => game.category === 'lop-hoc'),
@@ -764,18 +783,29 @@ export default function App() {
   );
 
   const classroomFilteredGames = useMemo(() => {
-    const trimmedSearch = searchQuery.trim();
-    const matched = classroomGamesCatalog.filter((game) => filterBySearch(game));
-    return trimmedSearch ? rankSearchResults(matched, trimmedSearch) : matched;
-  }, [classroomGamesCatalog, filterBySearch, searchQuery]);
+    const trimmedSearch = deferredSearchQuery.trim();
+    return trimmedSearch
+      ? rankSearchResults(classroomGamesCatalog, trimmedSearch)
+      : classroomGamesCatalog;
+  }, [classroomGamesCatalog, deferredSearchQuery]);
+
+  const activeDeferredSearchResults =
+    searchResultsQuery === null ? null : (deferredSearchResultsQuery ?? searchResultsQuery);
 
   const searchResultsGamesList = useMemo(() => {
-    if (searchResultsQuery === null) return [];
-    const base = searchResultsQuery.trim()
-      ? rankSearchResults(GAMES, searchResultsQuery)
-      : shuffledGames;
+    if (activeDeferredSearchResults === null) return [];
+    const trimmed = activeDeferredSearchResults.trim();
+    if (!trimmed) {
+      return sortBy === 'featured' ? shuffledGames : sortGameList(shuffledGames);
+    }
+    const base = rankSearchResults(GAMES, trimmed);
     return sortBy === 'featured' ? base : sortGameList(base);
-  }, [searchResultsQuery, shuffledGames, sortBy, sortGameList]);
+  }, [activeDeferredSearchResults, shuffledGames, sortBy, sortGameList]);
+
+  const preparedSearchResultsQuery = useMemo(() => {
+    const trimmed = activeDeferredSearchResults?.trim() ?? '';
+    return trimmed ? prepareSearchQuery(trimmed) : undefined;
+  }, [activeDeferredSearchResults]);
 
   const activeGame: GameMeta | undefined = activeGameMeta;
 
@@ -848,7 +878,7 @@ export default function App() {
           )}
         </div>
 
-        <h3 className="font-display text-[15px] leading-snug sm:text-xl font-bold text-ink tracking-tight mb-2 sm:mb-1.5 line-clamp-2 sm:line-clamp-none">
+        <h3 className="font-display text-[15px] leading-snug sm:text-xl font-bold text-ink tracking-tight mb-1.5 sm:mb-1.5 line-clamp-2 sm:line-clamp-none">
           <a
             href={buildAppUrl(`/${game.id}`, BASE_URL)}
             onClick={(e) => {
@@ -862,6 +892,12 @@ export default function App() {
             {game.title}
           </a>
         </h3>
+
+        {game.unofficialNotice && (
+          <p className="text-[11px] font-medium text-ink-muted mb-1.5 truncate" title={game.unofficialNotice}>
+            {game.unofficialNotice}
+          </p>
+        )}
 
         <p className="hidden sm:block text-sm text-ink-muted leading-relaxed mb-4 flex-1">
           {game.description}
@@ -992,8 +1028,8 @@ export default function App() {
             value={navbarQuery}
             onChange={setNavbarQuery}
             onSubmitSearch={openSearchResults}
-            onSelectGame={(id) => openGamePage(id, {uiMode: 'game'})}
-            onSelectTag={(tag) => openSearchResults(tag)}
+            onSelectGame={handleSelectGameInGameMode}
+            onSelectTag={openSearchResults}
             className="hidden lg:block order-3 flex-1 min-w-[130px] max-w-[190px]"
           />
 
@@ -1045,12 +1081,14 @@ export default function App() {
             likeCount={getDisplayLikes(activeGame.id)}
             playCount={getDisplayPlays(activeGame.id)}
             muted={progress.muted}
+            bgmMuted={Boolean(progress.bgmMuted)}
             classroomUiMode={classroomUiMode}
             onSwitchClassroomUiMode={setClassroomUiMode}
             onClose={closeGamePage}
             onToggleFavorite={handleToggleFavorite}
             onToggleLike={handleToggleLike}
             onToggleMute={handleToggleMute}
+            onToggleBgmMute={handleToggleBgmMute}
             onScore={handleScore}
             onPlayStart={handlePlayStart}
             onPickAnother={() => handlePickRandom(activeGame.id)}
@@ -1182,8 +1220,9 @@ export default function App() {
               <>
                 <div className={`grid ${gridColumnsClass}`}>
                   {searchResultsGamesList.slice(0, visibleCount).map((game) => {
-                    const matchedTags = searchResultsQuery.trim()
-                      ? getMatchedTags(searchResultsQuery, game.tags).slice(0, 2)
+                    const activeTrimmed = activeDeferredSearchResults?.trim() ?? '';
+                    const matchedTags = activeTrimmed
+                      ? getMatchedTags(activeTrimmed, game.tags, preparedSearchResultsQuery).slice(0, 2)
                       : [];
                     return (
                       <div key={game.id} className="flex flex-col">
@@ -1224,7 +1263,9 @@ export default function App() {
         ) : activeAppPage === 'tournament' ? (
           <TournamentView
             muted={progress.muted}
+            bgmMuted={Boolean(progress.bgmMuted)}
             onToggleMute={handleToggleMute}
+            onToggleBgmMute={handleToggleBgmMute}
             onScore={handleScore}
             onPlayStart={handlePlayStart}
             onBackHome={() => navigateToHome()}
@@ -1577,14 +1618,20 @@ export default function App() {
                 <input
                   type="text"
                   value={searchQuery}
-                  onChange={(e) => setSearchQuery(e.target.value)}
+                  onChange={(e) => {
+                    setSearchQuery(e.target.value);
+                    setVisibleCount(pageSize);
+                  }}
                   placeholder="Tìm trò chơi..."
                   className="w-full min-h-[44px] sm:min-h-0 pl-9 pr-8 py-2 text-sm rounded-lg border border-hairline bg-surface focus:outline-none focus:ring-2 focus:ring-accent/35"
                 />
                 {searchQuery && (
                   <button
                     type="button"
-                    onClick={() => setSearchQuery('')}
+                    onClick={() => {
+                      setSearchQuery('');
+                      setVisibleCount(pageSize);
+                    }}
                     aria-label="Xóa tìm kiếm"
                     className="absolute right-1.5 top-1/2 -translate-y-1/2 p-1.5 text-ink-muted hover:text-ink cursor-pointer"
                   >
@@ -1668,7 +1715,7 @@ export default function App() {
                 Xem tất cả trò chơi
               </button>
             </div>
-          ) : filter === 'lop-hoc' && !searchQuery.trim() && sortBy === 'featured' ? (
+          ) : filter === 'lop-hoc' && !deferredSearchQuery.trim() && sortBy === 'featured' ? (
             <div className="classroom-studio rounded-2xl border border-hairline p-5 sm:p-8 space-y-12">
               <div className="flex flex-col md:flex-row md:items-center justify-between gap-4 pb-6 border-b border-hairline">
                 <div className="space-y-1.5">
@@ -1735,9 +1782,9 @@ export default function App() {
           ) : (
             <>
             <div className={`grid ${gridColumnsClass}`}>
-              {visibleGames.slice(0, searchQuery.trim() ? visibleGames.length : visibleCount).map((game) => renderGameCard(game))}
+              {visibleGames.slice(0, visibleCount).map((game) => renderGameCard(game))}
             </div>
-            {!searchQuery.trim() && visibleGames.length > visibleCount && (
+            {visibleGames.length > visibleCount && (
               <div className="mt-10 flex flex-wrap items-center justify-center gap-4">
                 <button
                   type="button"
@@ -1953,10 +2000,10 @@ export default function App() {
         games={GAMES}
         value={navbarQuery}
         onChange={setNavbarQuery}
-        onClose={() => setMobileSearchOpen(false)}
+        onClose={handleCloseMobileSearch}
         onSubmitSearch={openSearchResults}
-        onSelectGame={(id) => openGamePage(id, {uiMode: 'game'})}
-        onSelectTag={(tag) => openSearchResults(tag)}
+        onSelectGame={handleSelectGameInGameMode}
+        onSelectTag={openSearchResults}
       />
 
       <SettingsModal
@@ -1969,6 +2016,7 @@ export default function App() {
         onChangeUiSettings={handleChangeUiSettings}
         onResetUiSettings={handleResetUiSettings}
         onToggleMute={handleToggleMute}
+        onToggleBgmMute={handleToggleBgmMute}
         onClearProgressSection={handleClearProgressSection}
         onRemoveHighScore={handleRemoveHighScore}
         onRemoveFavorite={handleRemoveFavorite}

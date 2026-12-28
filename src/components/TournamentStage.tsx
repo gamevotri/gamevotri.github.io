@@ -4,10 +4,12 @@ import {
   Check,
   Maximize2,
   Minimize2,
+  Music,
   Trophy,
   Volume2,
   VolumeX,
 } from 'lucide-react';
+import {stopGameBgm, syncGameBgm} from '../lib/bgm';
 import {AutoZoomFullscreenFrame} from './AutoZoomFullscreenFrame';
 import {GameFocusSurface} from './GameFocusSurface';
 import {isFocusInsideGameSurface} from '../utils/gameKeyboardGuard';
@@ -33,7 +35,9 @@ interface TournamentStageProps {
   round: TournamentRound;
   game: GameMeta;
   muted: boolean;
+  bgmMuted?: boolean;
   onToggleMute: () => void;
+  onToggleBgmMute?: () => void;
   onScore: (gameId: string, score: number, direction?: 'higher' | 'lower') => void;
   onPlayStart: (gameId: string) => void;
   onCompleteRound: (roundIndex: number, rankings: string[], isDraw: boolean) => void;
@@ -45,7 +49,9 @@ export function TournamentStage({
   round,
   game,
   muted,
+  bgmMuted = false,
   onToggleMute,
+  onToggleBgmMute,
   onScore,
   onPlayStart,
   onCompleteRound,
@@ -75,6 +81,20 @@ export function TournamentStage({
     setAutoDetectedMsg(null);
     setConnectFour3D(true);
   }, [round.roundIndex, game.id, participants]);
+
+  useEffect(() => {
+    syncGameBgm({
+      game: {id: game.id, category: game.category, externalUrl: game.externalUrl},
+      muted,
+      bgmMuted,
+    });
+  }, [game.id, game.category, game.externalUrl, muted, bgmMuted]);
+
+  useEffect(() => {
+    return () => {
+      stopGameBgm();
+    };
+  }, []);
 
   useEffect(() => {
     const onFullscreenChange = () => {
@@ -387,6 +407,25 @@ export function TournamentStage({
             </div>
 
             <div className="flex items-center gap-1.5 shrink-0">
+              {onToggleBgmMute && (
+                <button
+                  type="button"
+                  onClick={onToggleBgmMute}
+                  aria-pressed={!muted && !bgmMuted}
+                  aria-label={muted || bgmMuted ? 'Bật nhạc nền' : 'Tắt nhạc nền'}
+                  title={muted || bgmMuted ? 'Bật nhạc nền' : 'Tắt nhạc nền'}
+                  className={`inline-flex items-center gap-1.5 px-2.5 py-2 rounded-lg border text-xs font-medium cursor-pointer whitespace-nowrap shrink-0 transition-colors ${
+                    !muted && !bgmMuted
+                      ? 'bg-[#e6f4f2] border-[#99d5ce] text-[#0f766e]'
+                      : 'border-hairline bg-paper hover:bg-surface-muted text-ink-muted hover:text-ink'
+                  }`}
+                >
+                  <Music className="w-3.5 h-3.5 shrink-0" />
+                  <span className="hidden sm:inline">
+                    {muted || bgmMuted ? 'Nhạc tắt' : 'Nhạc nền'}
+                  </span>
+                </button>
+              )}
               <button
                 type="button"
                 onClick={onToggleMute}
