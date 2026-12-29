@@ -2,13 +2,62 @@ import tailwindcss from '@tailwindcss/vite';
 import react from '@vitejs/plugin-react';
 import fs from 'fs';
 import path from 'path';
-import {defineConfig} from 'vite';
+import {defineConfig, type Plugin} from 'vite';
+
+function createBuildId(): string {
+  const sha = process.env.GITHUB_SHA?.slice(0, 10);
+  const stamp = Date.now().toString(36);
+  return sha ? `${sha}-${stamp}` : stamp;
+}
+
+function appVersionPlugin(buildId: string): Plugin {
+  const payload = JSON.stringify(
+    {
+      version: buildId,
+      builtAt: new Date().toISOString(),
+    },
+    null,
+    2,
+  );
+
+  return {
+    name: 'game-vo-tri-app-version',
+    configureServer(server) {
+      server.middlewares.use((req, res, next) => {
+        const pathname = (req.url || '').split('?')[0];
+        if (pathname === '/version.json' || pathname.endsWith('/version.json')) {
+          res.statusCode = 200;
+          res.setHeader('Content-Type', 'application/json; charset=utf-8');
+          res.setHeader('Cache-Control', 'no-store, no-cache, must-revalidate');
+          res.end(payload);
+          return;
+        }
+        next();
+      });
+    },
+    closeBundle(error?: Error): void {
+      if (error) {
+        return;
+      }
+      const distDir = path.resolve(__dirname, 'dist');
+      if (fs.existsSync(distDir)) {
+        fs.writeFileSync(path.join(distDir, 'version.json'), payload, 'utf8');
+      }
+    },
+  };
+}
 
 export default defineConfig(() => {
+  const buildId = createBuildId();
+
   return {
+    define: {
+      __APP_BUILD_ID__: JSON.stringify(buildId),
+    },
     plugins: [
       react(),
       tailwindcss(),
+      appVersionPlugin(buildId),
       // Copies src/assets into dist/ so root-relative URLs like
       // "/src/assets/images/..." still resolve in production builds.
       {

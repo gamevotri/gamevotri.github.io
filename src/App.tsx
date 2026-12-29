@@ -38,6 +38,7 @@ import {SettingsModal} from './components/SettingsModal';
 import {SiteInfoPage} from './components/SiteInfoPage';
 import {ToolsHubPage} from './components/ToolsHubPage';
 import {TournamentView} from './components/TournamentView';
+import {UpdateNoticeBanner} from './components/UpdateNoticeBanner';
 import {CLASSROOM_GAMES, CLASSROOM_GROUPS} from './data/externalClassroomGames';
 import {GAME_TAG_SUGGESTIONS} from './data/gameTags';
 import {formatScore, GAMES} from './data/games';
@@ -62,6 +63,14 @@ import {
   type ProgressSectionKey,
 } from './utils/dataManager';
 import {getRelatedGames} from './utils/relatedGames';
+import {
+  dismissUpdateVersion,
+  fetchLatestBuildVersion,
+  getCurrentBuildId,
+  getDismissedUpdateVersion,
+  reloadAppForUpdate,
+  shouldNotifyAppUpdate,
+} from './utils/appUpdate';
 import {filterGamesBySearchQuery, getMatchedTags, prepareSearchQuery} from './utils/search';
 import {
   applyUiSettingsToDocument,
@@ -169,6 +178,9 @@ export default function App() {
   const [rankingMode, setRankingMode] = useState<RankingMode>('score');
   const [leaderboardLoading, setLeaderboardLoading] = useState(false);
   const [pendingLikes, setPendingLikes] = useState<Record<string, boolean>>({});
+  const [availableUpdateVersion, setAvailableUpdateVersion] = useState<string | null>(null);
+  const [isRefreshingForUpdate, setIsRefreshingForUpdate] = useState(false);
+  const lastUpdateCheckAtRef = useRef(0);
   const recordedPlaySessionRef = useRef<string | null>(null);
   const lastListPageRef = useRef<AppPageId>('home');
 
@@ -244,6 +256,67 @@ export default function App() {
     }
     return undefined;
   }, [showHiddenGameList]);
+
+  useEffect(() => {
+    if (typeof window === 'undefined') return undefined;
+    const currentBuildId = getCurrentBuildId();
+    if (!currentBuildId) return undefined;
+
+    let cancelled = false;
+
+    const checkForUpdates = async (force = false) => {
+      if (cancelled) return;
+      if (typeof document !== 'undefined' && document.visibilityState === 'hidden') return;
+      const now = Date.now();
+      if (!force && now - lastUpdateCheckAtRef.current < 20_000) return;
+      lastUpdateCheckAtRef.current = now;
+
+      const remoteVersion = await fetchLatestBuildVersion(BASE_URL);
+      if (cancelled || !remoteVersion) return;
+
+      const dismissed = getDismissedUpdateVersion();
+      if (shouldNotifyAppUpdate(currentBuildId, remoteVersion, dismissed)) {
+        setAvailableUpdateVersion(remoteVersion);
+      }
+    };
+
+    const initialTimer = window.setTimeout(() => {
+      void checkForUpdates(true);
+    }, 12_000);
+
+    const pollInterval = window.setInterval(() => {
+      void checkForUpdates(false);
+    }, 60_000);
+
+    const onVisibilityOrFocus = () => {
+      if (document.visibilityState === 'visible') {
+        void checkForUpdates(false);
+      }
+    };
+
+    window.addEventListener('focus', onVisibilityOrFocus);
+    document.addEventListener('visibilitychange', onVisibilityOrFocus);
+
+    return () => {
+      cancelled = true;
+      window.clearTimeout(initialTimer);
+      window.clearInterval(pollInterval);
+      window.removeEventListener('focus', onVisibilityOrFocus);
+      document.removeEventListener('visibilitychange', onVisibilityOrFocus);
+    };
+  }, []);
+
+  const handleRefreshForUpdate = useCallback(() => {
+    setIsRefreshingForUpdate(true);
+    void reloadAppForUpdate();
+  }, []);
+
+  const handleDismissUpdateNotice = useCallback(() => {
+    if (availableUpdateVersion) {
+      dismissUpdateVersion(availableUpdateVersion);
+    }
+    setAvailableUpdateVersion(null);
+  }, [availableUpdateVersion]);
 
   useEffect(() => {
     const handlePopState = () => {
@@ -2022,6 +2095,13 @@ export default function App() {
         onRemoveFavorite={handleRemoveFavorite}
         onClearDataBucket={handleClearDataBucket}
         onReloadImportedData={handleReloadImportedData}
+      />
+
+      <UpdateNoticeBanner
+        open={Boolean(availableUpdateVersion)}
+        refreshing={isRefreshingForUpdate}
+        onRefresh={handleRefreshForUpdate}
+        onDismiss={handleDismissUpdateNotice}
       />
     </div>
   );
