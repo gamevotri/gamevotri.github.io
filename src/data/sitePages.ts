@@ -444,5 +444,46 @@ export function getSitePageDefinition(
           },
         ],
       };
+
+    case 'sitemap':
+      return {
+        id: 'sitemap',
+        kicker: 'Cấu trúc toàn trang',
+        title: 'Sơ đồ trang (Sitemap)',
+        summary: `Danh sách đầy đủ các chuyên mục, trang thông tin, công cụ lớp học, Tools Vô Tri và toàn bộ ${stats.totalGames} trò chơi trên Game Vô Tri.`,
+        updatedAt,
+        highlights: [
+          {label: 'Tổng số trò chơi', value: `${stats.totalGames} trò`},
+          {label: 'Mini-game nội bộ', value: `${stats.localGames} trò`},
+          {label: 'Game web ngoài', value: `${stats.externalGames} trò`},
+          {label: 'Tệp XML', value: '/sitemap.xml'},
+        ],
+        sections: [
+          {
+            id: 'trang-chinh',
+            index: '01',
+            heading: 'Trang chính & Tính năng',
+            paragraphs: [
+              'Các trang điều hướng chính gồm Trang chủ, Cho lớp học, Yêu thích, Giải đấu 2–4 người và Tools Vô Tri.',
+            ],
+          },
+          {
+            id: 'tai-lieu-chinh-sach',
+            index: '02',
+            heading: 'Tài liệu, Chính sách & Thông tin',
+            paragraphs: [
+              'Các trang giới thiệu nền tảng, câu hỏi thường gặp, chính sách bảo mật, điều khoản dịch vụ, miễn trừ bản quyền & DMCA và chính sách nội dung.',
+            ],
+          },
+          {
+            id: 'danh-muc-tro-choi',
+            index: '03',
+            heading: 'Danh sách trò chơi theo thể loại',
+            paragraphs: [
+              `Toàn bộ ${stats.totalGames} trò chơi được phân loại rõ theo từng thể loại để tìm kiếm và mở trực tiếp.`,
+            ],
+          },
+        ],
+      };
   }
 }

@@ -36,6 +36,7 @@ import {MobileSearchSheet} from './components/MobileSearchSheet';
 import {NavbarSearch, rankSearchResults} from './components/NavbarSearch';
 import {SettingsModal} from './components/SettingsModal';
 import {SiteInfoPage} from './components/SiteInfoPage';
+import {SitemapPage} from './components/SitemapPage';
 import {ToolsHubPage} from './components/ToolsHubPage';
 import {TournamentView} from './components/TournamentView';
 import {UpdateNoticeBanner} from './components/UpdateNoticeBanner';
@@ -1174,6 +1175,20 @@ export default function App() {
           <HiddenGameListPage
             games={GAMES}
             baseUrl={BASE_URL}
+            onSelectGame={(nextId) => openGamePage(nextId, {uiMode: 'game'})}
+            onBackHome={() => navigateToHome()}
+          />
+        ) : activePage === 'sitemap' ? (
+          <SitemapPage
+            games={GAMES}
+            baseUrl={BASE_URL}
+            stats={{
+              totalGames: GAMES.length,
+              localGames: localGamesCount,
+              externalGames: externalGamesCount,
+            }}
+            onNavigateAppPage={navigateToAppPage}
+            onNavigatePage={navigateToPage}
             onSelectGame={(nextId) => openGamePage(nextId, {uiMode: 'game'})}
             onBackHome={() => navigateToHome()}
           />

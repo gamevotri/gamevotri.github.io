@@ -58,6 +58,9 @@ test('resolveAppPageFromLocation resolves active routes and falls back removed r
   assert.equal(resolveSitePageFromLocation('/GameVoTri/gioi-thieu', '', '/GameVoTri/'), 'about');
   assert.equal(resolveSitePageFromLocation('/cau-hoi-thuong-gap', '', '/'), 'faq');
   assert.equal(resolveSitePageFromLocation('/GameVoTri/cau-hoi-thuong-gap', '', '/GameVoTri/'), 'faq');
+  assert.equal(resolveSitePageFromLocation('/so-do-trang', '', '/'), 'sitemap');
+  assert.equal(resolveSitePageFromLocation('/sitemap', '', '/'), 'sitemap');
+  assert.equal(resolveSitePageFromLocation('/GameVoTri/so-do-trang', '', '/GameVoTri/'), 'sitemap');
 });
 
 test('resolveGameIdFromLocation resolves dedicated game URLs without colliding with site routes', () => {

@@ -1,4 +1,5 @@
-import {useEffect, useRef, useState} from 'react';
+import {useEffect, useLayoutEffect, useRef, useState} from 'react';
+import {createPortal} from 'react-dom';
 import type {UiStyleMode} from '../utils/uiSettings';
 import {ViewportScrollbar} from './ViewportScrollbar';
 
@@ -24,11 +25,36 @@ function isPointerOnViewportScrollbar(x: number, y: number): boolean {
   return onVerticalScrollbar || onHorizontalScrollbar;
 }
 
+const VOID_OR_REPLACED_FULLSCREEN_TAGS = new Set([
+  'IFRAME',
+  'VIDEO',
+  'CANVAS',
+  'IMG',
+  'OBJECT',
+  'EMBED',
+  'SVG',
+  'AUDIO',
+]);
+
+function getFullscreenElement(): Element | null {
+  if (typeof document === 'undefined') return null;
+  const doc = document as Document & {webkitFullscreenElement?: Element | null};
+  return doc.fullscreenElement ?? doc.webkitFullscreenElement ?? null;
+}
+
+function canHostCursorPortal(el: Element | null): el is HTMLElement {
+  if (!(el instanceof HTMLElement)) return false;
+  if (el === document.documentElement || el === document.body) return false;
+  return !VOID_OR_REPLACED_FULLSCREEN_TAGS.has(el.tagName.toUpperCase());
+}
+
 /**
  * Custom desktop cursor that automatically hides the native OS cursor (including over scrollbars)
  * while active, adapts to Modern / Blocky / Retro UI styles, scales via CSS --custom-cursor-scale,
  * shows a dedicated pointing-hand "link" graphic on clickable links/controls, hides the ring until
- * pressed, gracefully yields to iframes & touch devices, and spawns click burst ripples.
+ * pressed, portals into any active HTML fullscreen container so it stays in the browser Top Layer,
+ * gracefully yields to iframes, pointer-lock, void fullscreen elements & touch devices, and spawns
+ * click burst ripples.
  */
 export function CustomCursor({
   enabled,
@@ -43,7 +69,9 @@ export function CustomCursor({
   const styleRef = useRef<UiStyleMode>(uiStyle);
   const reduceMotionRef = useRef<boolean>(reduceMotion);
   const scaleRef = useRef<number>(cursorScale);
+  const syncDomRefsCallbackRef = useRef<(() => void) | null>(null);
   const [overlayScrollbarActive, setOverlayScrollbarActive] = useState(false);
+  const [fullscreenPortalHost, setFullscreenPortalHost] = useState<HTMLElement | null>(null);
 
   styleRef.current = uiStyle;
   reduceMotionRef.current = reduceMotion;
@@ -55,6 +83,8 @@ export function CustomCursor({
       html.removeAttribute('data-custom-cursor');
       html.removeAttribute('data-custom-scrollbar-overlay');
       setOverlayScrollbarActive(false);
+      setFullscreenPortalHost(null);
+      syncDomRefsCallbackRef.current = null;
       return;
     }
 
@@ -63,6 +93,8 @@ export function CustomCursor({
       html.removeAttribute('data-custom-cursor');
       html.removeAttribute('data-custom-scrollbar-overlay');
       setOverlayScrollbarActive(false);
+      setFullscreenPortalHost(null);
+      syncDomRefsCallbackRef.current = null;
       return;
     }
 
@@ -77,20 +109,64 @@ export function CustomCursor({
     let visible = false;
     let pressing = false;
     let hoverKind: 'default' | 'interactive' | 'text' | 'hidden' = 'default';
+    let nativeOverride = false;
+
+    const evaluateEnvironmentOverrides = () => {
+      const fsEl = getFullscreenElement();
+      const hasPointerLock = Boolean(document.pointerLockElement);
+      if (hasPointerLock) {
+        nativeOverride = true;
+        setFullscreenPortalHost(null);
+        return;
+      }
+      if (!fsEl) {
+        nativeOverride = false;
+        setFullscreenPortalHost(null);
+        return;
+      }
+      if (fsEl === document.documentElement || fsEl === document.body) {
+        nativeOverride = false;
+        setFullscreenPortalHost(null);
+        return;
+      }
+      if (canHostCursorPortal(fsEl)) {
+        nativeOverride = false;
+        setFullscreenPortalHost((prev) => (prev === fsEl ? prev : fsEl));
+        return;
+      }
+      // Fullscreened replaced/void element (e.g. iframe, video, canvas): yield to OS cursor
+      nativeOverride = true;
+      setFullscreenPortalHost(null);
+    };
 
     const syncCursorVisibility = () => {
       const container = rootRef.current;
-      if (!container) return;
-      const shouldShow = visible && hoverKind !== 'hidden';
-      container.style.opacity = shouldShow ? '1' : '0';
+      const shouldShow = visible && hoverKind !== 'hidden' && !nativeOverride;
       if (shouldShow) {
         html.setAttribute('data-custom-cursor', 'active');
       } else {
         html.removeAttribute('data-custom-cursor');
       }
+      if (!container) return;
+      container.style.opacity = shouldShow ? '1' : '0';
       container.setAttribute('data-cursor-mode', hoverKind);
       container.setAttribute('data-cursor-pressed', pressing ? 'true' : 'false');
     };
+
+    const applyLatestTransforms = () => {
+      const arrow = arrowRef.current;
+      const ring = ringRef.current;
+      if (arrow) {
+        arrow.style.transform = `translate3d(${pointerX}px, ${pointerY}px, 0)`;
+      }
+      if (ring) {
+        ring.style.transform = `translate3d(${ringX}px, ${ringY}px, 0)`;
+      }
+      syncCursorVisibility();
+    };
+
+    syncDomRefsCallbackRef.current = applyLatestTransforms;
+    evaluateEnvironmentOverrides();
 
     const renderFrame = () => {
       rafId = 0;
@@ -282,6 +358,11 @@ export function CustomCursor({
       }
     };
 
+    const onEnvironmentChange = () => {
+      evaluateEnvironmentOverrides();
+      syncCursorVisibility();
+    };
+
     window.addEventListener('pointermove', onPointerMove, {capture: true, passive: true});
     window.addEventListener('pointerover', onPointerOver, {capture: true, passive: true});
     window.addEventListener('mousemove', onMouseMoveCapture, {capture: true, passive: true});
@@ -290,11 +371,15 @@ export function CustomCursor({
     window.addEventListener('pointerup', onPointerUp, {capture: true, passive: true});
     window.addEventListener('pointercancel', onPointerUp, {capture: true, passive: true});
     document.addEventListener('mouseleave', onPointerLeaveDoc);
+    document.addEventListener('fullscreenchange', onEnvironmentChange);
+    document.addEventListener('webkitfullscreenchange', onEnvironmentChange);
+    document.addEventListener('pointerlockchange', onEnvironmentChange);
     window.addEventListener('blur', onBlurWindow);
     mediaQuery.addEventListener('change', onMediaChange);
 
     return () => {
       if (rafId) window.cancelAnimationFrame(rafId);
+      syncDomRefsCallbackRef.current = null;
       html.removeAttribute('data-custom-cursor');
       html.removeAttribute('data-custom-scrollbar-overlay');
       window.removeEventListener('pointermove', onPointerMove, {capture: true});
@@ -305,18 +390,24 @@ export function CustomCursor({
       window.removeEventListener('pointerup', onPointerUp, {capture: true});
       window.removeEventListener('pointercancel', onPointerUp, {capture: true});
       document.removeEventListener('mouseleave', onPointerLeaveDoc);
+      document.removeEventListener('fullscreenchange', onEnvironmentChange);
+      document.removeEventListener('webkitfullscreenchange', onEnvironmentChange);
+      document.removeEventListener('pointerlockchange', onEnvironmentChange);
       window.removeEventListener('blur', onBlurWindow);
       mediaQuery.removeEventListener('change', onMediaChange);
     };
   }, [enabled]);
 
+  useLayoutEffect(() => {
+    if (!enabled) return;
+    syncDomRefsCallbackRef.current?.();
+  }, [enabled, fullscreenPortalHost]);
+
   if (!enabled) return null;
 
-  return (
-    <>
-      <ViewportScrollbar active={overlayScrollbarActive} />
-      <div aria-hidden="true" className="custom-cursor-portal">
-        <div ref={burstLayerRef} className="custom-cursor-bursts" />
+  const cursorPortalMarkup = (
+    <div aria-hidden="true" className="custom-cursor-portal">
+      <div ref={burstLayerRef} className="custom-cursor-bursts" />
 
       <div
         ref={rootRef}
@@ -419,7 +510,20 @@ export function CustomCursor({
           <div className="custom-cursor-ibeam" />
         </div>
       </div>
-      </div>
+    </div>
+  );
+
+  const activePortalTarget =
+    fullscreenPortalHost &&
+    fullscreenPortalHost.isConnected &&
+    getFullscreenElement() === fullscreenPortalHost
+      ? fullscreenPortalHost
+      : null;
+
+  return (
+    <>
+      <ViewportScrollbar active={overlayScrollbarActive && !activePortalTarget} />
+      {activePortalTarget ? createPortal(cursorPortalMarkup, activePortalTarget) : cursorPortalMarkup}
     </>
   );
 }

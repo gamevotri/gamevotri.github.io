@@ -1605,7 +1605,9 @@ html[data-custom-cursor='active'] *::-webkit-scrollbar-corner {
   cursor: none !important;
 }
 
-html[data-custom-cursor='active'] iframe {
+html[data-custom-cursor='active'] iframe,
+html[data-custom-cursor='active'] :fullscreen:is(iframe, video, canvas, object, embed),
+html[data-custom-cursor='active'] :fullscreen:is(iframe, video, canvas, object, embed) * {
   cursor: auto !important;
 }
 

@@ -439,9 +439,11 @@ const RAW_GAMES: GameMeta[] = [
     title: 'Bắn Phao Thun Vật Lý',
     category: 'phan-xa',
     categoryLabel: 'Phản xạ',
-    duration: '1–3 phút',
-    description: 'Kéo dây chun ngắm hướng và lực bắn bóng hạ gục các khối tháp gỗ kiên cố trong thời gian giới hạn.',
-    howToPlay: 'Kéo và thả viên đạn trên chiếc nỏ thun để căn lực và góc bắn phá vỡ toàn bộ các khối tháp.',
+    duration: '60 màn chơi',
+    description:
+      'Kéo dây chun ngắm hướng và lực bắn qua 60 màn chơi vật lý thuộc 6 địa hình với khối gỗ, kính dễ vỡ, đá tảng, dầm thép, thùng nổ TNT và mục tiêu đội mũ giáp.',
+    howToPlay:
+      'Kéo và thả viên đạn trên nỏ thun để căn lực, góc bắn phá công trình và hạ sạch mục tiêu xanh. Nhấn Chọn màn (1–60) để chuyển nhanh giữa các màn.',
     scoreUnit: 'điểm',
     scoreDirection: 'higher',
     bgTone: '#f5efe4',

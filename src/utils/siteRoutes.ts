@@ -4,7 +4,8 @@ export type SitePageId =
   | 'about'
   | 'faq'
   | 'dmca'
-  | 'content-policy';
+  | 'content-policy'
+  | 'sitemap';
 
 export type AppPageId =
   | 'home'
@@ -101,6 +102,12 @@ export const SITE_ROUTES: ReadonlyArray<SiteRouteConfig> = [
     label: 'Chính sách nội dung',
     documentTitle: 'Chính sách nội dung — Game Vô Tri',
   },
+  {
+    id: 'sitemap',
+    path: '/so-do-trang',
+    label: 'Sơ đồ trang (Sitemap)',
+    documentTitle: 'Sơ đồ trang (Sitemap) — Game Vô Tri',
+  },
 ];
 
 function normalizeBasePath(baseUrl: string): string {
@@ -150,17 +157,21 @@ export function buildAppUrl(routePath: string, baseUrl: string = '/'): string {
   return cleanRoute === '/' ? `${base}/` : `${base}${cleanRoute}`;
 }
 
+const SITEMAP_ALIAS_PATHS = new Set(['/so-do-trang', '/sitemap', '/sitemap.html']);
+
 export function resolveSitePageFromLocation(
   pathname: string,
   hash = '',
   baseUrl = '/',
 ): SitePageId | null {
   const normalizedPath = stripBasePath(pathname, baseUrl);
+  if (SITEMAP_ALIAS_PATHS.has(normalizedPath)) return 'sitemap';
   const directMatch = SITE_ROUTES.find((route) => route.path === normalizedPath);
   if (directMatch) return directMatch.id;
 
   if (hash.startsWith('#/')) {
     const normalizedHashPath = stripBasePath(hash.slice(1), '/');
+    if (SITEMAP_ALIAS_PATHS.has(normalizedHashPath)) return 'sitemap';
     const hashMatch = SITE_ROUTES.find((route) => route.path === normalizedHashPath);
     if (hashMatch) return hashMatch.id;
   }
@@ -210,6 +221,7 @@ export function isHiddenGameListRoute(
 const RESERVED_ROUTE_PATHS = new Set([
   ...APP_NAV_ROUTES.map((r) => r.path),
   ...SITE_ROUTES.map((r) => r.path),
+  ...SITEMAP_ALIAS_PATHS,
   HIDDEN_GAME_LIST_PATH,
 ]);
 
