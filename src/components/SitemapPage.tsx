@@ -4,6 +4,7 @@ import {
   Check,
   ChevronDown,
   Copy,
+  Download,
   ExternalLink,
   Search,
   X,
@@ -18,7 +19,12 @@ import {
   type AppPageId,
   type SitePageId,
 } from '../utils/siteRoutes';
-import {groupGamesForSitemap} from '../utils/sitemap';
+import {
+  SITEMAP_DOMAIN_PRESETS,
+  buildSitemapXml,
+  groupGamesForSitemap,
+  type SitemapDomainPreset,
+} from '../utils/sitemap';
 
 interface SitemapPageProps {
   games: readonly GameMeta[];
@@ -44,6 +50,18 @@ export function SitemapPage({
     () => new Set(['vo-tri']),
   );
   const [copiedUrls, setCopiedUrls] = useState(false);
+  const [copiedXml, setCopiedXml] = useState(false);
+  const [copiedGscUrl, setCopiedGscUrl] = useState(false);
+  const [selectedPresetId, setSelectedPresetId] = useState<SitemapDomainPreset['id']>(() => {
+    if (typeof window !== 'undefined') {
+      const host = window.location.hostname.toLowerCase();
+      if (host.includes('workers.dev')) return 'workers';
+      if (host.endsWith('github.io') && !window.location.pathname.startsWith('/GameVoTri')) {
+        return 'gh-root';
+      }
+    }
+    return 'gh-subpath';
+  });
 
   const trimmedQuery = query.trim();
 
@@ -132,7 +150,53 @@ export function SitemapPage({
     }
   };
 
+  const selectedPreset = useMemo(
+    () =>
+      SITEMAP_DOMAIN_PRESETS.find((preset) => preset.id === selectedPresetId) ??
+      SITEMAP_DOMAIN_PRESETS[0],
+    [selectedPresetId],
+  );
+
+  const generatedXml = useMemo(
+    () => buildSitemapXml(games, selectedPreset.origin),
+    [games, selectedPreset.origin],
+  );
+
+  const gscSubmitUrl = `${selectedPreset.origin.replace(/\/+$/, '')}/${selectedPreset.fileName}`;
+  const activeXmlHref = buildAppUrl(`/${selectedPreset.fileName}`, baseUrl);
   const sitemapXmlHref = buildAppUrl('/sitemap.xml', baseUrl);
+
+  const handleCopyGscUrl = async () => {
+    try {
+      await navigator.clipboard.writeText(gscSubmitUrl);
+      setCopiedGscUrl(true);
+      window.setTimeout(() => setCopiedGscUrl(false), 2400);
+    } catch {
+      setCopiedGscUrl(false);
+    }
+  };
+
+  const handleCopyXml = async () => {
+    try {
+      await navigator.clipboard.writeText(generatedXml);
+      setCopiedXml(true);
+      window.setTimeout(() => setCopiedXml(false), 2400);
+    } catch {
+      setCopiedXml(false);
+    }
+  };
+
+  const handleDownloadXml = () => {
+    const blob = new Blob([generatedXml], {type: 'application/xml;charset=utf-8'});
+    const url = URL.createObjectURL(blob);
+    const link = document.createElement('a');
+    link.href = url;
+    link.download = 'sitemap.xml';
+    document.body.appendChild(link);
+    link.click();
+    link.remove();
+    URL.revokeObjectURL(url);
+  };
 
   return (
     <div className="max-w-6xl mx-auto px-5 sm:px-8 pt-8 sm:pt-12 pb-20">
@@ -238,6 +302,107 @@ export function SitemapPage({
               </dd>
             </div>
           </dl>
+
+          {/* Google Search Console XML Sitemap Card */}
+          <section
+            aria-label="Google Search Console XML Sitemap"
+            className="mb-8 p-5 rounded-2xl border border-hairline bg-surface space-y-4"
+          >
+            <div className="flex flex-wrap items-start justify-between gap-3">
+              <div>
+                <h2 className="font-display text-base sm:text-lg font-bold text-ink">
+                  XML Sitemap chuẩn Google Search Console
+                </h2>
+                <p className="text-xs sm:text-sm text-ink-muted mt-1 leading-relaxed">
+                  Chọn đúng tên miền bạn đã xác minh trong Google Search Console để lấy đường dẫn nộp trực tiếp hoặc tải tệp <code className="font-mono text-ink">sitemap.xml</code> chuẩn UTF-8 (<span className="tabular-nums">{APP_NAV_ROUTES.length + SITE_ROUTES.length + stats.totalGames}</span> URL).
+                </p>
+              </div>
+              <a
+                href={activeXmlHref}
+                target="_blank"
+                rel="noopener noreferrer"
+                className="min-h-[38px] inline-flex items-center gap-1.5 px-3 py-1.5 rounded-lg border border-hairline bg-paper hover:border-accent/50 hover:text-accent text-xs font-semibold text-ink transition-colors whitespace-nowrap"
+              >
+                <span>Mở {selectedPreset.fileName}</span>
+                <ExternalLink className="w-3.5 h-3.5" />
+              </a>
+            </div>
+
+            <div className="grid grid-cols-1 sm:grid-cols-3 gap-2">
+              {SITEMAP_DOMAIN_PRESETS.map((preset) => {
+                const active = preset.id === selectedPreset.id;
+                return (
+                  <button
+                    key={preset.id}
+                    type="button"
+                    onClick={() => setSelectedPresetId(preset.id)}
+                    className={`min-h-[42px] px-3 py-2 rounded-xl border text-left transition-colors cursor-pointer ${
+                      active
+                        ? 'border-accent bg-accent/10 text-ink font-semibold'
+                        : 'border-hairline bg-paper text-ink-muted hover:text-ink hover:border-ink/30'
+                    }`}
+                  >
+                    <div className="text-xs truncate">{preset.label}</div>
+                    <div className="font-mono text-[11px] opacity-80 truncate">
+                      /{preset.fileName}
+                    </div>
+                  </button>
+                );
+              })}
+            </div>
+
+            <div className="flex flex-col sm:flex-row items-stretch sm:items-center gap-2">
+              <div className="flex-1 px-3 py-2 rounded-xl border border-hairline bg-paper font-mono text-xs text-ink truncate">
+                {gscSubmitUrl}
+              </div>
+              <div className="flex flex-wrap items-center gap-2 shrink-0">
+                <button
+                  type="button"
+                  onClick={handleCopyGscUrl}
+                  className="min-h-[40px] inline-flex items-center gap-1.5 px-3 py-1.5 rounded-lg border border-hairline bg-paper hover:bg-surface-muted text-xs font-semibold text-ink transition-colors cursor-pointer whitespace-nowrap"
+                >
+                  {copiedGscUrl ? (
+                    <>
+                      <Check className="w-3.5 h-3.5 text-sage" />
+                      <span>Đã sao chép link</span>
+                    </>
+                  ) : (
+                    <>
+                      <Copy className="w-3.5 h-3.5" />
+                      <span>Chép link nộp GSC</span>
+                    </>
+                  )}
+                </button>
+
+                <button
+                  type="button"
+                  onClick={handleCopyXml}
+                  className="min-h-[40px] inline-flex items-center gap-1.5 px-3 py-1.5 rounded-lg border border-hairline bg-paper hover:bg-surface-muted text-xs font-semibold text-ink transition-colors cursor-pointer whitespace-nowrap"
+                >
+                  {copiedXml ? (
+                    <>
+                      <Check className="w-3.5 h-3.5 text-sage" />
+                      <span>Đã sao chép XML</span>
+                    </>
+                  ) : (
+                    <>
+                      <Copy className="w-3.5 h-3.5" />
+                      <span>Chép mã XML</span>
+                    </>
+                  )}
+                </button>
+
+                <button
+                  type="button"
+                  onClick={handleDownloadXml}
+                  className="min-h-[40px] inline-flex items-center gap-1.5 px-3.5 py-1.5 rounded-lg bg-ink hover:opacity-90 text-paper text-xs font-semibold transition-opacity cursor-pointer whitespace-nowrap"
+                >
+                  <Download className="w-3.5 h-3.5" />
+                  <span>Tải sitemap.xml</span>
+                </button>
+              </div>
+            </div>
+          </section>
 
           {/* Filter & Action Toolbar */}
           <div className="flex flex-col sm:flex-row items-stretch sm:items-center gap-2.5 mb-8">
