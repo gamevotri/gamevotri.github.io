@@ -3,7 +3,7 @@ import {ArrowLeft, Check, ExternalLink, GraduationCap, Heart, Info, LogIn, Maxim
 import {SCRATCH_LOGIN_JOIN_URL} from '../data/externalScratchGames';
 import {stopGameBgm, syncGameBgm} from '../lib/bgm';
 import {formatCompactCount} from '../utils/gameRanking';
-import {buildAppUrl, SITE_CANONICAL_URL} from '../utils/siteRoutes';
+import {buildAppUrl, SITE_CANONICAL_URL, type SitePageId} from '../utils/siteRoutes';
 import {AutoZoomFullscreenFrame} from './AutoZoomFullscreenFrame';
 import {ClassroomStudio} from './ClassroomStudio';
 import {ExternalEmbedBlockedOverlay} from './ExternalEmbedBlockedOverlay';
@@ -59,6 +59,7 @@ import {PaperPlaneGame} from '../games/PaperPlaneGame';
 import {ZenGardenGame} from '../games/ZenGardenGame';
 import {BubbleShooterGame} from '../games/BubbleShooterGame';
 import {TowerStackerGame} from '../games/TowerStackerGame';
+import {SoundLibraryGame} from '../games/SoundLibraryGame';
 import {ArcadePack} from '../games/pack/ArcadePack';
 import {PuzzlePack} from '../games/pack/PuzzlePack';
 import {RandomPack} from '../games/pack/RandomPack';
@@ -132,6 +133,7 @@ interface GameStageProps {
   classroomUiMode?: 'classroom' | 'game';
   onSwitchClassroomUiMode?: (mode: 'classroom' | 'game') => void;
   onSelectClassroomTool?: (gameId: string) => void;
+  onNavigatePage?: (pageId: SitePageId) => void;
 }
 
 export function GameStage({
@@ -158,6 +160,7 @@ export function GameStage({
   classroomUiMode = 'classroom',
   onSwitchClassroomUiMode,
   onSelectClassroomTool,
+  onNavigatePage,
 }: GameStageProps) {
   const [view3D, setView3D] = useState(true);
   const [is2P, setIs2P] = useState(false);
@@ -673,6 +676,8 @@ export function GameStage({
         return <BubbleShooterGame {...commonProps} />;
       case 'xep-tang-nha':
         return <TowerStackerGame {...commonProps} />;
+      case 'kho-am-thanh':
+        return <SoundLibraryGame {...commonProps} />;
       case 'cls-duck-race':
         return <ClassroomRaceGame mode="duck" {...commonProps} />;
       case 'cls-turtle-race':
@@ -741,6 +746,7 @@ export function GameStage({
     game.id === 'xoay-rubik' ||
     game.id === 'bam-nut-vo-tri' ||
     game.id === 'phim-co-asmr' ||
+    game.id === 'kho-am-thanh' ||
     game.id === 'mua-cua-so-asmr' ||
     game.id === 'blind-box-asmr' ||
     game.id === 'noi-4' ||
@@ -962,7 +968,7 @@ export function GameStage({
               </button>
               {!game.externalUrl && (
                 <>
-                  {onToggleBgmMute && (
+                  {onToggleBgmMute && game.id !== 'kho-am-thanh' && (
                     <button
                       type="button"
                       onClick={onToggleBgmMute}
@@ -1114,12 +1120,26 @@ export function GameStage({
             </div>
           )}
           {game.externalUrl && (
-            <p className="text-xs text-ink-muted flex flex-wrap items-center gap-x-2 gap-y-1">
-              <span>
-                Đối với game từ trang website bên ngoài, chúng tôi chỉ thực hiện nhúng trang web gốc để chia sẻ, chúng tôi hoàn toàn không sao chép game.
-              </span>
+            <div className="pt-2.5 border-t border-hairline text-xs text-ink-muted leading-relaxed space-y-1.5">
+              <p>
+                <strong className="font-semibold text-ink">Miễn trừ trách nhiệm bản quyền: </strong>
+                Trò chơi này được trích dẫn hoặc nhúng trực tiếp từ trang nguồn bên ngoài; mọi bản quyền, nhãn hiệu và nội dung thuộc về tác giả / nhà xuất bản gốc (chúng tôi hoàn toàn không sao chép hay lưu trữ mã nguồn độc quyền). Nếu bạn là chủ sở hữu và muốn gỡ bỏ nội dung, vui lòng gửi yêu cầu tại mục{' '}
+                <a
+                  href={buildAppUrl('/ban-quyen-dmca', baseUrl)}
+                  onClick={(e) => {
+                    if (!e.metaKey && !e.ctrlKey && !e.shiftKey && !e.altKey && e.button === 0 && onNavigatePage) {
+                      e.preventDefault();
+                      onNavigatePage('dmca');
+                    }
+                  }}
+                  className="font-medium text-ink underline underline-offset-2 hover:text-accent transition-colors"
+                >
+                  Miễn trừ bản quyền &amp; DMCA
+                </a>
+                .
+              </p>
               {!embedBlocked && (game.sourceRepoUrl || game.collectionCredit) && (
-                <span className="inline-flex flex-wrap items-center gap-x-2 gap-y-0.5 text-ink">
+                <p className="inline-flex flex-wrap items-center gap-x-2 gap-y-0.5 text-ink">
                   {game.sourceRepoUrl && (
                     <a
                       href={game.sourceRepoUrl}
@@ -1145,9 +1165,11 @@ export function GameStage({
                                   ? 'https://www.onlinegames.io/'
                                   : game.collectionCredit === 'scratch.mit.edu'
                                     ? 'https://scratch.mit.edu/'
-                                    : game.collectionCredit === 'CoolDude2349/Offline-HTML-Games-Pack'
-                                      ? 'https://github.com/CoolDude2349/Offline-HTML-Games-Pack'
-                                      : 'https://github.com/leereilly/games'
+                                    : game.collectionCredit === 'madkidgames.com'
+                                      ? 'https://www.madkidgames.com/'
+                                      : game.collectionCredit === 'CoolDude2349/Offline-HTML-Games-Pack'
+                                        ? 'https://github.com/CoolDude2349/Offline-HTML-Games-Pack'
+                                        : 'https://github.com/leereilly/games'
                         }
                         target="_blank"
                         rel="noopener noreferrer"
@@ -1157,15 +1179,16 @@ export function GameStage({
                         game.collectionCredit === 'st.8games.net' ||
                         game.collectionCredit === 'playpager.com' ||
                         game.collectionCredit === 'onlinegames.io' ||
-                        game.collectionCredit === 'scratch.mit.edu'
+                        game.collectionCredit === 'scratch.mit.edu' ||
+                        game.collectionCredit === 'madkidgames.com'
                           ? game.collectionCredit
                           : `github.com/${game.collectionCredit}`}
                       </a>
                     </span>
                   )}
-                </span>
+                </p>
               )}
-            </p>
+            </div>
           )}
         </div>
       )}

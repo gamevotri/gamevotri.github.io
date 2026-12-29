@@ -1168,6 +1168,7 @@ export default function App() {
             onSelectGame={(nextId) => openGamePage(nextId, {uiMode: 'game'})}
             onSelectTag={(tag) => openSearchResults(tag)}
             onSelectClassroomTool={(nextId) => openGamePage(nextId, {uiMode: 'classroom'})}
+            onNavigatePage={navigateToPage}
           />
         ) : showHiddenGameList ? (
           <HiddenGameListPage
@@ -1965,8 +1966,19 @@ export default function App() {
               <span>Điểm số và danh sách yêu thích được lưu trực tiếp trên trình duyệt của bạn.</span>
             </div>
             <p className="text-xs text-ink-muted leading-relaxed">
-              Đối với game từ trang website bên ngoài, chúng tôi chỉ thực hiện nhúng trang web gốc để chia sẻ, chúng tôi hoàn toàn không sao chép game.
-              {' '}Các game mã nguồn mở bổ sung được tuyển chọn từ{' '}
+              <strong className="font-semibold text-ink">Miễn trừ trách nhiệm bản quyền: </strong>
+              Đối với các game được trích dẫn hoặc nhúng từ website bên ngoài, mọi bản quyền và nhãn hiệu thuộc về tác giả / nhà xuất bản gốc — chúng tôi chỉ nhúng liên kết công khai để chia sẻ, hoàn toàn không sao chép và vẫn tiếp nhận yêu cầu gỡ bỏ nội dung tại mục{' '}
+              <a
+                href={buildAppUrl('/ban-quyen-dmca', BASE_URL)}
+                onClick={(e) => {
+                  e.preventDefault();
+                  navigateToPage('dmca');
+                }}
+                className="text-ink font-medium underline underline-offset-2 hover:text-accent transition-colors"
+              >
+                Miễn trừ bản quyền &amp; DMCA
+              </a>
+              . Các game mã nguồn mở bổ sung được tuyển chọn từ{' '}
               <a
                 href="https://github.com/leereilly/games"
                 target="_blank"
@@ -2002,7 +2014,7 @@ export default function App() {
               >
                 playpager.com
               </a>
-              {' '}và{' '}
+              ,{' '}
               <a
                 href="https://www.onlinegames.io/"
                 target="_blank"
@@ -2010,6 +2022,15 @@ export default function App() {
                 className="text-ink underline underline-offset-2 hover:text-accent transition-colors"
               >
                 onlinegames.io
+              </a>
+              {' '}và{' '}
+              <a
+                href="https://www.madkidgames.com/"
+                target="_blank"
+                rel="noopener noreferrer"
+                className="text-ink underline underline-offset-2 hover:text-accent transition-colors"
+              >
+                madkidgames.com
               </a>
               . Âm thanh ASMR thu âm thực (CC0 / CC BY 4.0 / Pixabay) từ{' '}
               <a

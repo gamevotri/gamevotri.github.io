@@ -305,10 +305,10 @@ export function getSitePageDefinition(
           {
             id: 'tro-choi-ben-thu-ba',
             index: '03',
-            heading: 'Tài nguyên của bên thứ ba',
+            heading: 'Tài nguyên của bên thứ ba và miễn trừ bản quyền',
             paragraphs: [
-              'Đối với các trò chơi nhúng từ website bên ngoài hoặc liên kết mở tab mới, mọi nội dung, cơ chế chơi, quảng cáo trong game (nếu có) và tính ổn định thuộc quyền quản lý và trách nhiệm của đơn vị xuất bản gốc.',
-              'Game Vô Tri không bảo đảm các trò chơi bên ngoài luôn khả dụng trên mọi mạng hoặc trình duyệt có chính sách chặn khung nhúng.',
+              'Đối với các trò chơi nhúng từ website bên ngoài hoặc liên kết mở tab mới, mọi nội dung, thương hiệu, bản quyền, cơ chế chơi, quảng cáo trong game (nếu có) và tính ổn định thuộc quyền sở hữu và trách nhiệm của tác giả hoặc đơn vị xuất bản gốc.',
+              'Game Vô Tri miễn trừ trách nhiệm về bản quyền đối với phần nội dung thuộc bên thứ ba nhưng vẫn tiếp nhận yêu cầu và sẵn sàng gỡ bỏ ngay bất kỳ trò chơi hoặc liên kết nào theo quy trình tại mục Miễn trừ bản quyền & DMCA.',
             ],
           },
           {
@@ -326,58 +326,69 @@ export function getSitePageDefinition(
     case 'dmca':
       return {
         id: 'dmca',
-        kicker: 'Sở hữu trí tuệ',
-        title: 'Bản quyền và DMCA',
+        kicker: 'Sở hữu trí tuệ & Miễn trừ trách nhiệm',
+        title: 'Miễn trừ bản quyền và DMCA',
         summary:
-          'Game Vô Tri tôn trọng quyền sở hữu trí tuệ của các nhà phát triển, họa sĩ và nhà xuất bản. Chúng tôi thiết lập quy trình tiếp nhận và gỡ bỏ nhanh đối với mọi khiếu nại bản quyền hợp lệ.',
+          'Game Vô Tri áp dụng tuyên bố miễn trừ trách nhiệm đối với bản quyền của các trò chơi được trích dẫn hoặc nhúng từ nguồn bên ngoài, đồng thời tôn trọng quyền tác giả và luôn hỗ trợ gỡ bỏ nội dung nhanh chóng khi có yêu cầu hợp lệ.',
         updatedAt,
         dmcaTemplate: `Tiêu đề: Yêu cầu gỡ bỏ nội dung bản quyền (DMCA) - Game Vô Tri
 
 1. Chủ sở hữu bản quyền / Người được ủy quyền: [Họ tên hoặc Tên công ty]
 2. Thông tin liên hệ (Email / SĐT): [Email phản hồi]
-3. Tên trò chơi hoặc nội dung bị khiếu nại trên Game Vô Tri: [Tên trò chơi]
+3. Tên trò chơi hoặc nội dung yêu cầu gỡ bỏ trên Game Vô Tri: [Tên trò chơi]
 4. Đường dẫn URL gốc chứng minh quyền sở hữu: [Link tác phẩm gốc]
-5. Tuyên bố thiện chí: Tôi cam đoan tin tưởng một cách thiện chí rằng việc sử dụng nội dung nêu trên chưa được chủ sở hữu bản quyền, đại diện hoặc pháp luật cho phép.
-6. Chữ ký điện tử / Họ tên xác nhận: [Họ tên]`,
+5. Nội dung đề nghị xử lý: [Gỡ bỏ liên kết nhúng / Gỡ bỏ hình ảnh / Khác]
+6. Tuyên bố thiện chí: Tôi cam đoan tin tưởng một cách thiện chí rằng việc sử dụng nội dung nêu trên chưa được chủ sở hữu bản quyền, đại diện hoặc pháp luật cho phép.
+7. Chữ ký điện tử / Họ tên xác nhận: [Họ tên]`,
         sections: [
           {
-            id: 'nguyen-tac-nhung',
+            id: 'mien-tru-trach-nhiem-ban-quyen',
             index: '01',
-            heading: 'Nguyên tắc bản quyền và không sao chép game ngoài',
+            heading: 'Miễn trừ trách nhiệm bản quyền đối với game trích từ bên ngoài',
             paragraphs: [
-              'Đối với các trò chơi đến từ website bên ngoài (như y8.com), Game Vô Tri chỉ thực hiện nhúng đường dẫn embed chính thức do trang gốc cung cấp hoặc đặt liên kết mở sang trang nguồn.',
-              'Chúng tôi hoàn toàn không tải về, không sao chép mã nguồn, không lưu trữ tệp game và không chỉnh sửa nội dung của nhà phát hành thứ ba trên máy chủ của mình.',
+              'Mọi trò chơi được trích dẫn, giới thiệu hoặc nhúng từ website và kho chia sẻ bên ngoài (như y8.com, scratch.mit.edu, onlinegames.io, madkidgames.com, playpager.com, st.8games.net và các kho mã nguồn công khai trên GitHub) đều thuộc toàn quyền sở hữu trí tuệ, bản quyền và nhãn hiệu của tác giả, nhà phát triển và nhà xuất bản gốc.',
+              'Game Vô Tri không tuyên bố quyền sở hữu đối với các sản phẩm trí tuệ của bên thứ ba và được miễn trừ trách nhiệm pháp lý phát sinh từ nội dung, hình ảnh, nhân vật, tên gọi thương hiệu hoặc cơ chế do trang nguồn bên ngoài cung cấp.',
+              'Dù áp dụng miễn trừ trách nhiệm, chúng tôi vẫn duy trì cơ chế tiếp nhận phản hồi và có thể ẩn hoặc gỡ bỏ hoàn toàn bất kỳ nội dung, ảnh bìa hay liên kết nhúng nào khi chủ sở hữu bản quyền hoặc tác giả gửi yêu cầu.',
+            ],
+          },
+          {
+            id: 'nguyen-tac-nhung',
+            index: '02',
+            heading: 'Nguyên tắc nhúng và không sao chép game ngoài',
+            paragraphs: [
+              'Đối với các trò chơi đến từ website bên ngoài, Game Vô Tri chỉ thực hiện nhúng đường dẫn embed công khai do trang gốc hỗ trợ hoặc đặt liên kết mở sang trang nguồn gốc kèm ghi nhận nguồn rõ ràng.',
+              'Chúng tôi hoàn toàn không tải về, không sao chép mã nguồn độc quyền, không lưu trữ tệp nhị phân của nhà phát hành thứ ba trên máy chủ và không chỉnh sửa nội dung gốc trong khung nhúng.',
             ],
           },
           {
             id: 'tai-nguyen-ma-nguon-mo',
-            index: '02',
+            index: '03',
             heading: 'Tài nguyên mã nguồn mở và âm thanh',
             paragraphs: [
-              'Các mini-game cộng đồng và tệp âm thanh ASMR đều được sử dụng theo giấy phép công khai tương ứng (MIT, CC0, CC BY 4.0, Pixabay Content License) kèm ghi nhận nguồn rõ ràng tại chân trang và trong thẻ trò chơi.',
+              'Các mini-game cộng đồng và tệp âm thanh ASMR đều được sử dụng theo giấy phép công khai tương ứng (MIT, CC0, CC BY 4.0, Pixabay Content License) kèm ghi nhận nguồn rõ ràng tại chân trang, trang Kho âm thanh và thẻ trò chơi.',
               'Thương hiệu, biểu trưng nút bấm Game Vô Tri, giao diện người dùng và bộ mini-game tự viết thuộc quyền quản lý của Game Vô Tri.',
             ],
           },
           {
             id: 'quy-trinh-gui-yeu-cau-dmca',
-            index: '03',
-            heading: 'Hướng dẫn gửi thông báo DMCA / Gỡ bỏ nội dung',
+            index: '04',
+            heading: 'Vẫn có thể yêu cầu gỡ bỏ nội dung (DMCA / Takedown)',
             paragraphs: [
-              `Nếu bạn là chủ sở hữu bản quyền hoặc đại diện hợp pháp và muốn yêu cầu gỡ bỏ một trò chơi, liên kết nhúng hoặc tệp âm thanh khỏi danh mục, vui lòng gửi thông báo về ${DMCA_CONTACT_EMAIL} với đầy đủ các thông tin sau:`,
+              `Nếu bạn là chủ sở hữu bản quyền, tác giả hoặc đại diện hợp pháp và muốn yêu cầu gỡ bỏ một trò chơi trích từ bên ngoài, hình ảnh bìa hoặc tệp âm thanh khỏi Game Vô Tri, vui lòng gửi thông báo về ${DMCA_CONTACT_EMAIL} với các thông tin cơ bản sau:`,
             ],
             bullets: [
-              'Tên tổ chức hoặc cá nhân sở hữu bản quyền cùng thông tin email liên hệ xác thực.',
-              'Tên chính xác của trò chơi hoặc mục nội dung đang hiển thị trên Game Vô Tri.',
-              'Đường dẫn tới tác phẩm gốc hoặc tài liệu chứng minh quyền sở hữu hợp pháp.',
-              'Cam kết thiện chí rằng việc hiển thị chưa được chủ sở hữu cho phép và thông tin khai báo là trung thực.',
+              'Tên tổ chức, tác giả hoặc người được ủy quyền cùng địa chỉ email liên hệ xác thực.',
+              'Tên chính xác hoặc đường dẫn trang trò chơi đang hiển thị trên Game Vô Tri cần gỡ bỏ.',
+              'Đường dẫn tới tác phẩm gốc hoặc thông tin chứng minh quyền sở hữu hợp pháp.',
+              'Cam kết thiện chí rằng việc hiển thị chưa được chủ sở hữu cho phép (hoặc đề nghị gỡ bỏ của tác giả gốc).',
             ],
           },
           {
             id: 'thoi-gian-xu-ly',
-            index: '04',
-            heading: 'Thời gian phản hồi và xử lý',
+            index: '05',
+            heading: 'Thời gian phản hồi và gỡ bỏ nội dung',
             paragraphs: [
-              'Sau khi tiếp nhận yêu cầu hợp lệ, chúng tôi sẽ rà soát và gỡ bỏ mục nội dung hoặc liên kết nhúng liên quan trong vòng 24–72 giờ làm việc, đồng thời gửi xác nhận lại cho người gửi yêu cầu.',
+              'Ngay sau khi nhận được yêu cầu hợp lệ, chúng tôi sẽ rà soát và tiến hành gỡ bỏ hoặc vô hiệu hóa liên kết nhúng / mục nội dung liên quan trong vòng 24–72 giờ làm việc, đồng thời gửi email xác nhận cho bên yêu cầu.',
             ],
           },
         ],

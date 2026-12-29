@@ -144,16 +144,30 @@ export function solveGravityMaze(grid: number[][]): number {
 }
 
 export function generateGravityMaze(size = 4, minMoves = 4): {grid: number[][]; minMoves: number} {
-  for (let attempt = 0; attempt < 200; attempt++) {
+  const wallDensity = size >= 6 ? 0.24 : 0.28;
+  for (let attempt = 0; attempt < 360; attempt++) {
     const grid = Array.from({length: size}, () =>
-      Array.from({length: size}, () => (Math.random() < 0.28 ? 1 : 0)),
+      Array.from({length: size}, () => (Math.random() < wallDensity ? 1 : 0)),
     );
     grid[0][0] = 0;
     grid[size - 1][size - 1] = 0;
     const moves = solveGravityMaze(grid);
     if (moves >= minMoves) return {grid, minMoves: moves};
   }
-  // Known verified fallback (solvable in 4 slides)
+  // Size-matched verified diagonal-blocker fallback
+  const fallback = Array.from({length: size}, () => Array(size).fill(0));
+  for (let i = 0; i < size - 1; i++) {
+    const wc = size - 1 - i;
+    if (!(i === 0 && wc === 0) && !(i === size - 1 && wc === size - 1)) {
+      fallback[i][wc] = 1;
+    }
+  }
+  if (size >= 5) {
+    fallback[1][1] = 1;
+    fallback[size - 1][1] = 1;
+  }
+  const fbMoves = solveGravityMaze(fallback);
+  if (fbMoves > 0) return {grid: fallback, minMoves: fbMoves};
   return {
     grid: [
       [0, 0, 0, 1],
@@ -635,7 +649,7 @@ export function generateBallPathPuzzle(size = 4): BallPathPuzzle {
     for (let i = 0; i < size * size; i++) {
       if (!used.has(i)) unused.push(i);
     }
-    const wallCount = Math.min(unused.length, size === 4 ? 2 : 4);
+    const wallCount = Math.min(unused.length, size <= 4 ? 2 : size === 5 ? 4 : 6);
     shuffle(unused)
       .slice(0, wallCount)
       .forEach((idx) => {
@@ -830,10 +844,12 @@ export function generateNoCrossing(n = 6): {edges: Array<[number, number]>; init
   for (let i = 0; i < n; i++) {
     edges.push([i, (i + 1) % n]);
   }
-  // Add up to 2 non-crossing chords (fan from node 0 or non-overlapping diagonal)
+  // Add non-crossing chords around the outer cycle (strictly planar for n <= 9)
   if (n >= 5) edges.push([0, 2]);
   if (n >= 6) edges.push([2, 4]);
   if (n >= 7) edges.push([4, 6]);
+  if (n >= 8) edges.push([0, 4]);
+  if (n >= 9) edges.push([6, 8]);
 
   const slots = Array.from({length: n}, (_, i) => {
     const a = (i / n) * Math.PI * 2 - Math.PI / 2;

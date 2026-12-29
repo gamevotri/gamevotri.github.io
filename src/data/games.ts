@@ -11,6 +11,7 @@ import {PLAYPAGER_EMBED_GAMES} from './externalPlaypagerGames';
 import {ONLINEGAMES_EMBED_GAMES} from './externalOnlineGames';
 import {CUSTOM_EXTERNAL_GAMES} from './externalCustomGames';
 import {SCRATCH_EMBED_GAMES} from './externalScratchGames';
+import {MADKID_EMBED_GAMES} from './externalMadkidGames';
 import {CLASSROOM_GAMES} from './externalClassroomGames';
 import {MP_3D_GAMES} from './multiplayer3D';
 import {PARTY_4P_GAMES} from './party4P3D';
@@ -553,6 +554,20 @@ const RAW_GAMES: GameMeta[] = [
     scoreDirection: 'higher',
     bgTone: '#e8edf2',
   },
+  {
+    id: 'kho-am-thanh',
+    title: 'Kho âm thanh Game Vô Tri',
+    category: 'asmr',
+    categoryLabel: 'ASMR',
+    duration: 'Thư giãn',
+    description:
+      'Thư viện tổng hợp toàn bộ 122 âm thanh ASMR thu âm thực, hiệu ứng Web Audio và nhạc nền của Game Vô Tri kèm ghi nhận nguồn (credit) và nút phát trực tiếp.',
+    howToPlay:
+      'Tìm kiếm hoặc lọc theo nhóm âm thanh và nguồn thư viện, sau đó nhấn Phát ở từng thẻ để nghe thử hoặc Dừng với các âm thanh lặp.',
+    scoreUnit: 'lượt nghe',
+    scoreDirection: 'higher',
+    bgTone: '#ece8f1',
+  },
   ...MINI_100_GAMES,
   ...MINI_200_GAMES,
   ...MINI_300_GAMES,
@@ -564,6 +579,7 @@ const RAW_GAMES: GameMeta[] = [
   ...ONLINEGAMES_EMBED_GAMES,
   ...CUSTOM_EXTERNAL_GAMES,
   ...SCRATCH_EMBED_GAMES,
+  ...MADKID_EMBED_GAMES,
   ...CLASSROOM_GAMES,
   ...MP_3D_GAMES,
   ...PARTY_4P_GAMES,

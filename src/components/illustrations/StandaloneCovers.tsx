@@ -1138,6 +1138,66 @@ export function renderStandaloneCover(gameId: string): ReactNode | null {
         </>
       );
 
+    case 'kho-am-thanh':
+      return (
+        <>
+          {renderBackdrop(gameId, 'radialStudio', 56)}
+          {/* Tactile soundboard deck */}
+          <g transform="translate(64, 38)">
+            <rect width="232" height="174" rx="18" fill={CREAM} stroke={INK} strokeWidth="3" />
+            {/* Top waveform screen */}
+            <rect x="16" y="16" width="200" height="62" rx="10" fill={INK} />
+            {[
+              {x: 32, h: 18, c: CORAL},
+              {x: 46, h: 34, c: CORAL},
+              {x: 60, h: 24, c: AMBER},
+              {x: 74, h: 42, c: AMBER},
+              {x: 88, h: 28, c: SAGE},
+              {x: 102, h: 46, c: TEAL},
+              {x: 116, h: 22, c: TEAL},
+              {x: 130, h: 38, c: BLUE},
+              {x: 144, h: 30, c: BLUE},
+              {x: 158, h: 44, c: VIOLET},
+              {x: 172, h: 20, c: VIOLET},
+              {x: 186, h: 32, c: ROSE},
+              {x: 200, h: 16, c: ROSE},
+            ].map((bar) => (
+              <rect
+                key={bar.x}
+                x={bar.x - 4}
+                y={47 - bar.h / 2}
+                width="8"
+                height={bar.h}
+                rx="4"
+                fill={bar.c}
+              />
+            ))}
+            {/* Sound pad buttons row */}
+            <g transform="translate(16, 92)">
+              {[
+                {x: 0, fill: CORAL_SOFT, tri: CORAL},
+                {x: 52, fill: BLUE_SOFT, tri: BLUE},
+                {x: 104, fill: AMBER_SOFT, tri: AMBER},
+                {x: 156, fill: VIOLET_SOFT, tri: VIOLET},
+              ].map((pad) => (
+                <g key={pad.x} transform={`translate(${pad.x}, 0)`}>
+                  <rect width="44" height="64" rx="10" fill={pad.fill} stroke={INK} strokeWidth="2.4" />
+                  <polygon
+                    points="16,22 16,42 32,32"
+                    fill={pad.tri}
+                    stroke={INK}
+                    strokeWidth="2"
+                    strokeLinejoin="round"
+                  />
+                </g>
+              ))}
+            </g>
+          </g>
+          <SparkStar x={46} y={48} size={9} fill={CORAL} />
+          <SparkStar x={314} y={196} size={9} fill={BLUE} />
+        </>
+      );
+
     default:
       return null;
   }

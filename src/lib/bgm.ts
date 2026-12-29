@@ -450,7 +450,13 @@ function hasUserActivation(): boolean {
 
 function handleUserUnlock(): void {
   detachUnlockListeners();
-  if (!lastOptions.game || lastOptions.game.externalUrl || lastOptions.muted || lastOptions.bgmMuted) {
+  if (
+    !lastOptions.game ||
+    lastOptions.game.externalUrl ||
+    lastOptions.game.id === 'kho-am-thanh' ||
+    lastOptions.muted ||
+    lastOptions.bgmMuted
+  ) {
     return;
   }
   const shared = getSharedAudio();
@@ -547,7 +553,7 @@ export function syncGameBgm(options: {
   lastOptions = options;
   const {game, muted, bgmMuted} = options;
 
-  if (!game || game.externalUrl || muted || bgmMuted) {
+  if (!game || game.externalUrl || game.id === 'kho-am-thanh' || muted || bgmMuted) {
     stopGameBgm();
     return;
   }
@@ -630,3 +636,56 @@ export function getBgmStateSnapshot(): {
     playing: true,
   };
 }
+
+/** Audition any BGM theme directly inside Kho âm thanh Game Vô Tri. */
+export function previewBgmTheme(theme: BgmThemeId, muted: boolean): boolean {
+  if (muted || typeof window === 'undefined') {
+    stopGameBgm();
+    return false;
+  }
+  if (runtime && runtime.gameId === `preview-${theme}` && runtime.shouldPlay) {
+    stopGameBgm();
+    return false;
+  }
+  const shared = getSharedAudio();
+  if (!shared) return false;
+  const {ctx, compressor} = shared;
+  if (ctx.state === 'suspended') {
+    ctx.resume().catch(() => {});
+  }
+
+  const pattern = THEME_PATTERNS[theme];
+  stopGameBgm();
+
+  const filter = ctx.createBiquadFilter();
+  filter.type = 'lowpass';
+  filter.frequency.value = pattern.filterHz;
+  filter.Q.value = 0.85;
+
+  const bgmGain = ctx.createGain();
+  const now = ctx.currentTime;
+  bgmGain.gain.setValueAtTime(0.0001, now);
+  bgmGain.gain.linearRampToValueAtTime(pattern.masterGain, now + 0.16);
+
+  filter.connect(bgmGain);
+  bgmGain.connect(compressor);
+
+  const nextRuntime: ActiveBgmRuntime = {
+    gameId: `preview-${theme}`,
+    theme,
+    pattern,
+    semitoneShift: 0,
+    bgmGain,
+    filter,
+    stepIndex: 0,
+    nextNoteTime: now + 0.04,
+    timerId: null,
+    shouldPlay: true,
+  };
+  nextRuntime.timerId = window.setInterval(runSchedulerTick, TICK_MS);
+  runtime = nextRuntime;
+  ensureVisibilityListener();
+  runSchedulerTick();
+  return true;
+}
+

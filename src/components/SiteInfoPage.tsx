@@ -1,6 +1,6 @@
 import {useEffect, useMemo, useState} from 'react';
-import {ArrowLeft, Check, ChevronDown, Copy, ExternalLink} from 'lucide-react';
-import {getSitePageDefinition, type CatalogSummaryStats} from '../data/sitePages';
+import {ArrowLeft, Check, ChevronDown, Copy, ExternalLink, Mail} from 'lucide-react';
+import {DMCA_CONTACT_EMAIL, getSitePageDefinition, type CatalogSummaryStats} from '../data/sitePages';
 import {buildAppUrl, SITE_ROUTES, type SitePageId} from '../utils/siteRoutes';
 
 interface SiteInfoPageProps {
@@ -257,25 +257,36 @@ export function SiteInfoPage({
             <section className="mt-4 pt-8 border-t border-hairline">
               <div className="flex flex-wrap items-center justify-between gap-3 mb-3">
                 <h2 className="font-display text-lg font-bold text-ink">
-                  Mẫu thông báo DMCA nhanh
+                  Mẫu thông báo DMCA / Yêu cầu gỡ bỏ nội dung
                 </h2>
-                <button
-                  type="button"
-                  onClick={handleCopyDmca}
-                  className="inline-flex items-center gap-1.5 px-3.5 py-2 rounded-lg border border-hairline bg-surface hover:bg-surface-muted text-xs font-semibold text-ink transition-colors cursor-pointer whitespace-nowrap"
-                >
-                  {copiedDmca ? (
-                    <>
-                      <Check className="w-3.5 h-3.5 text-sage" />
-                      <span>Đã sao chép mẫu</span>
-                    </>
-                  ) : (
-                    <>
-                      <Copy className="w-3.5 h-3.5" />
-                      <span>Sao chép mẫu yêu cầu DMCA</span>
-                    </>
-                  )}
-                </button>
+                <div className="flex flex-wrap items-center gap-2">
+                  <button
+                    type="button"
+                    onClick={handleCopyDmca}
+                    className="inline-flex items-center gap-1.5 px-3.5 py-2 rounded-lg border border-hairline bg-surface hover:bg-surface-muted text-xs font-semibold text-ink transition-colors cursor-pointer whitespace-nowrap"
+                  >
+                    {copiedDmca ? (
+                      <>
+                        <Check className="w-3.5 h-3.5 text-sage" />
+                        <span>Đã sao chép mẫu</span>
+                      </>
+                    ) : (
+                      <>
+                        <Copy className="w-3.5 h-3.5" />
+                        <span>Sao chép mẫu yêu cầu DMCA</span>
+                      </>
+                    )}
+                  </button>
+                  <a
+                    href={`mailto:${DMCA_CONTACT_EMAIL}?subject=${encodeURIComponent(
+                      'Yêu cầu gỡ bỏ nội dung bản quyền (DMCA) - Game Vô Tri',
+                    )}&body=${encodeURIComponent(page.dmcaTemplate)}`}
+                    className="inline-flex items-center gap-1.5 px-3.5 py-2 rounded-lg bg-ink hover:opacity-90 text-paper text-xs font-semibold transition-opacity whitespace-nowrap"
+                  >
+                    <Mail className="w-3.5 h-3.5" />
+                    <span>Gửi email gỡ bỏ nội dung</span>
+                  </a>
+                </div>
               </div>
               <pre className="p-4 sm:p-5 rounded-xl border border-hairline bg-surface text-xs sm:text-sm font-mono text-ink/90 leading-relaxed whitespace-pre-wrap break-words">
                 {page.dmcaTemplate}

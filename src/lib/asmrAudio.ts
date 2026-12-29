@@ -1957,3 +1957,98 @@ export function createAmbientController(): AmbientController {
     },
   };
 }
+
+let activeSingleSource: AudioBufferSourceNode | null = null;
+let activeLoopSource: AudioBufferSourceNode | null = null;
+let activeLoopGain: GainNode | null = null;
+let activeLoopKey: SampleKey | null = null;
+
+/** Stops any one-shot or looping sample preview currently playing from the sound library. */
+export function stopSoundLibraryPreview(): void {
+  if (activeSingleSource) {
+    try {
+      activeSingleSource.stop();
+    } catch {
+      // already stopped
+    }
+    activeSingleSource = null;
+  }
+  if (activeLoopSource) {
+    try {
+      activeLoopSource.stop();
+    } catch {
+      // already stopped
+    }
+    activeLoopSource = null;
+  }
+  if (activeLoopGain) {
+    try {
+      activeLoopGain.disconnect();
+    } catch {
+      // ignore
+    }
+    activeLoopGain = null;
+  }
+  activeLoopKey = null;
+}
+
+/** Play an exact recorded ASMR MP3 sample by SampleKey (fetches & decodes on demand if needed). */
+export async function playSpecificAsmrSample(key: SampleKey, muted: boolean): Promise<boolean> {
+  if (muted) return false;
+  const ctx = getCtx();
+  if (!ctx) return false;
+  if (ctx.state === 'suspended') {
+    await ctx.resume().catch(() => {});
+  }
+  const buf = decodedBuffers.get(key) ?? (await loadSample(ctx, key));
+  if (!buf) return false;
+
+  if (ASMR_AMBIENT_KEYS.includes(key)) {
+    if (activeLoopKey === key && activeLoopSource) {
+      stopSoundLibraryPreview();
+      return false;
+    }
+    stopSoundLibraryPreview();
+    const src = ctx.createBufferSource();
+    src.buffer = buf;
+    src.loop = true;
+    const g = ctx.createGain();
+    g.gain.setValueAtTime(0.62, ctx.currentTime);
+    src.connect(g);
+    g.connect(ctx.destination);
+    src.start();
+    activeLoopSource = src;
+    activeLoopGain = g;
+    activeLoopKey = key;
+    return true;
+  }
+
+  if (activeSingleSource) {
+    try {
+      activeSingleSource.stop();
+    } catch {
+      // already stopped
+    }
+    activeSingleSource = null;
+  }
+  const src = ctx.createBufferSource();
+  src.buffer = buf;
+  const g = ctx.createGain();
+  g.gain.setValueAtTime(0.74, ctx.currentTime);
+  src.connect(g);
+  g.connect(ctx.destination);
+  src.onended = () => {
+    if (activeSingleSource === src) {
+      activeSingleSource = null;
+    }
+    try {
+      g.disconnect();
+    } catch {
+      // ignore
+    }
+  };
+  activeSingleSource = src;
+  src.start();
+  return true;
+}
+

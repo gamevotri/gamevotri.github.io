@@ -17,6 +17,7 @@ interface ScratchSeed {
 const MINECRAFT_NOTICE = 'Based on Minecraft, not an official game';
 const ROBLOX_NOTICE = 'Based on Roblox, not an official game';
 const AMONG_US_NOTICE = 'Based on Among Us, not an official game';
+const ANIMAL_CROSSING_NOTICE = 'Based on Animal Crossing, not an official game';
 
 const SCRATCH_SEEDS: ScratchSeed[] = [
   {
@@ -466,6 +467,230 @@ const SCRATCH_SEEDS: ScratchSeed[] = [
       'Điều khiển khối lập phương vượt qua hàng loạt thử thách, gai nhọn và nhịp nhảy tốc độ cao trong phiên bản Cube v0.19 trên Scratch.',
     howToPlay:
       'Nhấn cờ xanh Scratch để bắt đầu, dùng Space, chuột trái hoặc phím mũi tên để nhảy né chướng ngại vật qua từng màn.',
+  },
+  {
+    id: 'scratch-light-switch-simulator',
+    title: 'Light Switch Simulator',
+    projectId: '46586216',
+    category: 'vo-tri',
+    categoryLabel: 'Vô tri',
+    description:
+      'Trình mô phỏng bật tắt công tắc đèn vô tri nhưng cực kỳ vui nhộn trên Scratch với âm thanh lách tách và các phản ứng bất ngờ.',
+    howToPlay:
+      'Nhấn cờ xanh Scratch rồi bấm vào công tắc đèn trên màn hình để bật tắt liên tục và khám phá chi tiết ẩn.',
+  },
+  {
+    id: 'scratch-ice-cream-maker',
+    title: 'Ice Cream Maker',
+    projectId: '49083842',
+    category: 'vo-tri',
+    categoryLabel: 'Vô tri',
+    description:
+      'Tự tay chọn ốc quế, múc từng viên kem mát lạnh và rắc topping đầy màu sắc theo sở thích của bạn.',
+    howToPlay:
+      'Nhấn chọn loại bánh quế, vị kem và các món trang trí trên màn hình để hoàn thành ly kem thật đẹp mắt.',
+  },
+  {
+    id: 'scratch-baking-gingerbread',
+    title: 'Baking Gingerbread',
+    projectId: '88348389',
+    category: 'vo-tri',
+    categoryLabel: 'Vô tri',
+    description:
+      'Trổ tài làm bánh quy gừng thơm lừng từ khâu trộn bột, tạo hình đến nướng bánh và trang trí kem đường cực dễ thương.',
+    howToPlay:
+      'Thực hiện từng bước theo hướng dẫn trên quầy bếp, chọn nguyên liệu và trang trí bánh quy gừng bằng chuột.',
+  },
+  {
+    id: 'scratch-ballerina-dress-up',
+    title: 'Ballerina Dress Up',
+    projectId: '263137099',
+    category: 'vo-tri',
+    categoryLabel: 'Vô tri',
+    description:
+      'Phối trang phục múa ba-lê lộng lẫy với đủ kiểu váy xòe, giày múa, kiểu tóc và phụ kiện sân khấu tinh tế.',
+    howToPlay:
+      'Click chọn các món trang phục, kiểu tóc và phụ kiện bên cạnh để biến hóa cho vũ công ba-lê.',
+  },
+  {
+    id: 'scratch-cheese-clicker-classic',
+    title: 'Cheese Clicker',
+    projectId: '463354520',
+    category: 'vo-tri',
+    categoryLabel: 'Vô tri',
+    description:
+      'Phiên bản Cheese Clicker cổ điển trên Scratch: bấm liên tục vào miếng phô mai vàng béo ngậy để tích điểm và mua nâng cấp.',
+    howToPlay:
+      'Click chuột liên tục vào miếng phô mai ở giữa màn hình rồi mở khóa các nâng cấp tăng sản lượng.',
+  },
+  {
+    id: 'scratch-playground-clicker',
+    title: 'Playground Clicker',
+    projectId: '922900728',
+    category: 'vo-tri',
+    categoryLabel: 'Vô tri',
+    description:
+      'Trò chơi clicker chủ đề sân chơi tuổi thơ vui nhộn: chạm để thu thập điểm và mở khóa thêm nhiều trò chơi quanh sân.',
+    howToPlay:
+      'Nhấn liên tục vào khu vực chính để kiếm điểm, sau đó nâng cấp vật phẩm trong cửa hàng.',
+  },
+  {
+    id: 'scratch-waffle-tic-tac-toe',
+    title: 'Waffle Tic Tac Toe',
+    projectId: '983868108',
+    category: 'xep-hinh',
+    categoryLabel: 'Trí tuệ',
+    description:
+      'Cờ ca-rô Tic Tac Toe biến tấu trên mặt bánh quế waffle giòn rụm kèm tạo hình đồ ăn siêu dễ thương.',
+    howToPlay:
+      'Click chọn ô trên bàn cờ bánh quế để xếp 3 ký hiệu thẳng hàng trước đối thủ.',
+  },
+  {
+    id: 'scratch-cat-escape-room',
+    title: 'Scratch Cat Escape Room',
+    projectId: '1097108063',
+    category: 'xep-hinh',
+    categoryLabel: 'Trí tuệ',
+    description:
+      'Cùng chú mèo Scratch giải mã manh mối, tìm vật phẩm ẩn và mở khóa các cánh cửa để thoát khỏi căn phòng bí ẩn.',
+    howToPlay:
+      'Quan sát kỹ căn phòng, click thu thập đồ vật và giải từng câu đố logic để tìm đường thoát.',
+  },
+  {
+    id: 'scratch-animal-stacking',
+    title: 'Animal Stacking',
+    projectId: '625689333',
+    category: 'phan-xa',
+    categoryLabel: 'Phản xạ',
+    description:
+      'Xếp chồng những chú thú bông tròn trĩnh lên thật cao mà không làm đổ tháp — đòi hỏi sự khéo léo và căn nhịp chuẩn xác.',
+    howToPlay:
+      'Căn đúng vị trí thả thú vật rơi xuống chồng lên nhau thật cân bằng để lập kỷ lục chiều cao.',
+  },
+  {
+    id: 'scratch-decorate-a-party',
+    title: 'Decorate A Party',
+    projectId: '1013890361',
+    category: 'vo-tri',
+    categoryLabel: 'Vô tri',
+    description:
+      'Tự tay trang trí bữa tiệc rực rỡ với bóng bay, bánh kem, dây cờ và ánh đèn lung linh theo phong cách của bạn.',
+    howToPlay:
+      'Chọn từng món đồ trang trí và sắp xếp vị trí trong phòng tiệc bằng chuột.',
+  },
+  {
+    id: 'scratch-animal-dodging-ultimate',
+    title: 'Animal Dodging Ultimate',
+    projectId: '930350974',
+    category: 'phan-xa',
+    categoryLabel: 'Phản xạ',
+    description:
+      'Thử thách né tránh tốc độ cao với đủ loài động vật lao tới bất ngờ từ nhiều hướng — càng sống sót lâu điểm càng cao.',
+    howToPlay:
+      'Dùng phím mũi tên, WASD hoặc chuột để điều khiển nhân vật né toàn bộ động vật trên màn hình.',
+  },
+  {
+    id: 'scratch-animal-dodge',
+    title: 'Animal Dodge',
+    projectId: '378419234',
+    category: 'phan-xa',
+    categoryLabel: 'Phản xạ',
+    description:
+      'Mini-game phản xạ nhanh gọn: di chuyển linh hoạt để tránh né đàn thú chạy ngang qua và gom vật phẩm thưởng.',
+    howToPlay:
+      'Dùng phím mũi tên hoặc chuột để lách qua khoảng trống an toàn và tránh va chạm.',
+  },
+  {
+    id: 'scratch-animal-crossing-scratch',
+    title: 'Animal Crossing Scratch!',
+    projectId: '42536168',
+    category: 'vo-tri',
+    categoryLabel: 'Vô tri',
+    description:
+      'Khám phá thị trấn yên bình lấy cảm hứng từ Animal Crossing ngay trên Scratch: dạo chơi, trò chuyện với cư dân và thư giãn.',
+    howToPlay:
+      'Dùng phím mũi tên hoặc WASD để đi quanh làng, nhấn chuột hoặc phím tương tác để nói chuyện và hái đồ.',
+    unofficialNotice: ANIMAL_CROSSING_NOTICE,
+  },
+  {
+    id: 'scratch-animal-crossing-villager-maker',
+    title: 'Animal Crossing Villager Maker',
+    projectId: '362101204',
+    category: 'vo-tri',
+    categoryLabel: 'Vô tri',
+    description:
+      'Công cụ thiết kế cư dân làng động vật dễ thương theo phong cách Animal Crossing với hàng loạt kiểu tai, mắt, màu lông và trang phục.',
+    howToPlay:
+      'Bấm chọn từng mục ngoại hình và phụ kiện trên màn hình để tạo nhân vật Villager độc đáo của riêng bạn.',
+    unofficialNotice: ANIMAL_CROSSING_NOTICE,
+  },
+  {
+    id: 'scratch-doors-scratch',
+    title: 'Doors Scratch',
+    projectId: '726546009',
+    category: 'phan-xa',
+    categoryLabel: 'Phản xạ',
+    description:
+      'Phiên bản 2D hồi hộp lấy cảm hứng từ tựa game DOORS trên Roblox: mở từng cánh cửa bí ẩn, tìm chìa khóa và né thực thể rình rập.',
+    howToPlay:
+      'Di chuyển bằng phím mũi tên hoặc WASD, mở tủ trốn kịp thời khi đèn nhấp nháy để vượt qua các cánh cửa.',
+    unofficialNotice: ROBLOX_NOTICE,
+  },
+  {
+    id: 'scratch-roblox-online-scratch',
+    title: 'Roblox Online Scratch',
+    projectId: '1200126444',
+    category: 'phan-xa',
+    categoryLabel: 'Phản xạ',
+    description:
+      'Sảnh chơi trực tuyến lấy cảm hứng từ Roblox trên Scratch cho phép tùy chỉnh nhân vật, di chuyển và tương tác cùng người chơi khác.',
+    howToPlay:
+      'Dùng WASD hoặc phím mũi tên để di chuyển; đăng nhập Scratch nếu muốn đồng bộ tên và kết nối Cloud.',
+    unofficialNotice: ROBLOX_NOTICE,
+  },
+  {
+    id: 'scratch-potato-simulator',
+    title: 'Potato Simulator',
+    projectId: '793383109',
+    category: 'vo-tri',
+    categoryLabel: 'Vô tri',
+    description:
+      'Trình mô phỏng củ khoai tây vô tri hài hước: click cày khoai tây, mở khóa skin lạ đời và nâng cấp dây chuyền sản xuất.',
+    howToPlay:
+      'Nhấn liên tục vào củ khoai tây để tăng số lượng và mua nâng cấp trong bảng điều khiển.',
+  },
+  {
+    id: 'scratch-parking-simulator',
+    title: 'Parking Simulator',
+    projectId: '535869509',
+    category: 'phan-xa',
+    categoryLabel: 'Phản xạ',
+    description:
+      'Thử thách điều khiển vô-lăng lùi chuồng và đỗ xe gọn gàng vào đúng vạch mà không va quẹt xe xung quanh.',
+    howToPlay:
+      'Dùng phím mũi tên hoặc WASD để tăng tốc, lùi và đánh lái đưa xe vào đúng ô đỗ quy định.',
+  },
+  {
+    id: 'scratch-iphone-simulator',
+    title: 'iPhone Simulator',
+    projectId: '326210738',
+    category: 'vo-tri',
+    categoryLabel: 'Vô tri',
+    description:
+      'Mô phỏng chiếc điện thoại iPhone ảo trên Scratch với màn hình khóa, kho ứng dụng mini, âm thanh và nhiều hiệu ứng tương tác thú vị.',
+    howToPlay:
+      'Click trực tiếp lên màn hình điện thoại để mở khóa, bấm mở từng ứng dụng và trải nghiệm các tính năng bên trong.',
+  },
+  {
+    id: 'scratch-clockz-puzzle-game',
+    title: 'Clockz - Puzzle Game',
+    projectId: '1445402401',
+    category: 'xep-hinh',
+    categoryLabel: 'Trí tuệ',
+    description:
+      'Trò chơi giải đố xoay đồng hồ thông minh: căn chỉnh các kim đồng hồ theo chuỗi phản ứng để xóa sạch bàn chơi.',
+    howToPlay:
+      'Click vào các mặt đồng hồ để xoay hướng kim và kích hoạt dây chuyền giải đố qua từng màn.',
   },
 ];
 

@@ -92,8 +92,8 @@ export const SITE_ROUTES: ReadonlyArray<SiteRouteConfig> = [
   {
     id: 'dmca',
     path: '/ban-quyen-dmca',
-    label: 'Bản quyền và DMCA',
-    documentTitle: 'Bản quyền và DMCA — Game Vô Tri',
+    label: 'Miễn trừ bản quyền & DMCA',
+    documentTitle: 'Miễn trừ bản quyền và DMCA — Game Vô Tri',
   },
   {
     id: 'content-policy',
